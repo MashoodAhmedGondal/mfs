@@ -226,6 +226,28 @@ __marimo__/
 .idea
 *.iml
 
+# AI Coding Assistants
+.github/
+.claude/
+.cursor/
+.continue/
+.codeium/
+.tabnine/
+.aider/
+.aider*
+.sourcery/
+.windsurf/
+.supermaven/
+.cline/
+.pieces/
+.qodo/
+.cody/
+.aws-codewhisperer/
+.amazon-q/
+.codegpt/
+.bito/
+.replit/
+
 # VS Code
 .vscode/
 *.code-workspace
