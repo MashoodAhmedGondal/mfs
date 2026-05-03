@@ -1,5 +1,5 @@
 # ℹ️ Official Python.gitignore template: https://github.com/github/gitignore/blob/main/Python.gitignore
-# PyCharm and VS Code specific files are included to list.
+# PyCharm and VS Code specific files are included on the list.
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -153,7 +153,30 @@ activemq-data/
 *.sage.py
 
 # Environments
+# ==============================================================================
+# 🎓 LEARNING: Why We Ignore .env Files
+# ==============================================================================
+# .env files contain SECRETS (passwords, API keys, tokens)
+# If you commit them to Git, anyone with access to your repository can see them!
+# Even if you delete the file later, it stays in Git history forever.
+# 
+# What we DO commit: .env.example (template with no real secrets)
+# What we DON'T commit: .env (actual secrets)
+# 
+# Different environment files you might see:
+# - .env                  → Your local development secrets
+# - .env.local            → Alternative local overrides
+# - .env.development      → Development environment secrets
+# - .env.production       → Production secrets (VERY sensitive!)
+# - .env.test             → Testing environment secrets
+# 
+# RULE: If it has real values, it should be here!
+# ==============================================================================
 .env
+.env.local
+.env.development
+.env.production
+.env.test
 .envrc
 .venv
 env/
@@ -161,6 +184,38 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Database files (also contain data you don't want in Git)
+# ==============================================================================
+# 🎓 LEARNING: Why We Ignore Database Files
+# ==============================================================================
+# Database files should NOT be committed because:
+# 1. They're binary files - Git can't merge them if there are conflicts
+# 2. They contain local/personal test data - each developer needs their own
+# 3. They grow over time and would bloat the repository
+# 4. They might contain sensitive test information
+# 
+# What we DO commit:
+# - Database schema/migration scripts
+# - Seed data scripts (to populate sample data)
+# 
+# What we DON'T commit:
+# - The actual .db/.sqlite files
+# ==============================================================================
+# Database patterns (catches all database files)
+*.db
+*.sqlite
+*.sqlite3
+
+# Database files in data directory
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+
+# But keep the data directory itself in Git (with .gitkeep)
+!data/.gitkeep
+dev.db
+test.db
 
 # Spyder project settings
 .spyderproject
