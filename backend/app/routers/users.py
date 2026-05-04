@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from backend.app.database import get_db
 from backend.app.schemas.user import UserCreate, UserUpdate, UserResponse, TokenResponse
 from backend.app.db import db_user
+from typing import List
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -30,6 +31,13 @@ def get_my_profile():
     # TODO: Add current_user dependency from auth
     # TODO: return current_user
     pass
+
+
+
+# Only testing !!!
+@router.get("/all_users", response_model=List[UserResponse])
+def get_user(db: Session = Depends(get_db)):
+    return db_user.get_all_users(db)
 
 
 @router.get("/{user_id}", response_model=UserResponse)

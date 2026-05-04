@@ -2,7 +2,7 @@
 # Pydantic schemas for User
 # These define what data comes IN and what data goes OUT
 
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 from typing import Optional
 
 
@@ -13,6 +13,11 @@ from typing import Optional
 class UserCreate(BaseModel):
     """Used when registering a new user → POST /users/register"""
     # TODO: Add fields - username, email, password
+    username: str
+    email: EmailStr
+    password: str
+    bio: Optional[str] = None
+
 
 class UserUpdate(BaseModel):
     """Used when updating a profile → PUT /users/me/profile"""
@@ -30,6 +35,10 @@ class UserLogin(BaseModel):
 class UserResponse(BaseModel):
     """Returned after register, get profile, update profile"""
     # TODO: Add fields - id, username, email, bio, role
+    id: int
+    username: str
+    email: str
+    bio: Optional[str] = None
 
     class Config:
         from_attributes = True

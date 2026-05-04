@@ -20,8 +20,16 @@ def create_user(db: Session, request: UserCreate):
     # TODO: db.commit()
     # TODO: db.refresh(new_user)
     # TODO: return new_user
-    pass
-
+    # pass
+    new_user = User(
+        username=request.username,
+        email=request.email,
+        hashed_password=request.password,
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user
 
 # ─────────────────────────────────────────────
 # READ
@@ -43,8 +51,8 @@ def get_user_by_email(db: Session, email: str):
 def get_all_users(db: Session):
     # TODO: db.query(User).all()
     # TODO: return list of users
-    pass
-
+    # pass
+    return db.query(User).all()
 
 # ─────────────────────────────────────────────
 # UPDATE
