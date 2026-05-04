@@ -53,7 +53,7 @@ app.include_router(messages.router)  # /messages endpoints
 @app.get("/")
 def read_root():
     return {
-        "message": "Welcome to FSM API!",
+        "message": "Mashood , Selim  , Furkan!",
         "app_name": settings.APP_NAME,
         "environment": settings.ENVIRONMENT,
         "debug_mode": settings.DEBUG,

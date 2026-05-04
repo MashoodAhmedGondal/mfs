@@ -1,0 +1,60 @@
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+from jose import jwt, JWTError, ExpiredSignatureError
+from fastapi import Depends, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy.orm import Session
+from backend.app.config import settings
+from backend.app.database import get_db
+
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
+NETHERLANDS_TZ = ZoneInfo("Europe/Amsterdam")
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="users/login")
+
+
+def create_access_token(data: dict) -> dict:
+    to_encode = data.copy()
+
+    login_time = datetime.now(NETHERLANDS_TZ)
+    expire = login_time + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+
+    to_encode.update({"exp": expire})
+
+    token = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=ALGORITHM)
+
+    return {
+        "token": token,
+        "login_time": login_time,
+        "expire_time": expire
+    }
+
+
+def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db)
+):
+    from sqlalchemy import select
+    from backend.app.models.user import User
+
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[ALGORITHM])
+        email: str = payload.get("sub")
+        if email is None:
+            raise HTTPException(status_code=401, detail="Could not validate credentials")
+
+    except ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Session expired! Please login again.")
+
+    except JWTError:
+        raise HTTPException(status_code=401, detail="Could not validate credentials")
+
+    user = db.execute(
+        select(User).where(User.email == email)
+    ).scalar_one_or_none()
+
+    if user is None:
+        raise HTTPException(status_code=401, detail="User not found!")
+
+    return user

@@ -50,3 +50,20 @@ def delete_post(post_id: int, db: Session = Depends(get_db)):
     # TODO: Add current_user dependency from auth
     # TODO: Call db_post.delete_post(db, post_id, current_user.id)
     pass
+
+"""
+
+How to use a JWT Auth in other Router
+
+"""
+
+# # routers/posts.py
+# from backend.app.auth import get_current_user
+#
+# @router.post("/")
+# def create_post(
+#     post_data: PostCreate,
+#     db: Session = Depends(get_db),
+#     current_user = Depends(get_current_user)  # ← protected!
+# ):
+#     return db_post.create_post(db, post_data, current_user.id)
