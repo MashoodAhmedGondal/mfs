@@ -1,91 +1,52 @@
 # routers/posts.py
-# Post endpoints - fill in the logic in the TODO sections
+# Takes input from user → calls db function → returns response
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from typing import List
 from backend.app.database import get_db
-from backend.app.models.post import Post
-from backend.app.schemas.post import PostCreate, PostUpdate, PostResponse
+from backend.app.schemas.post import PostCreate, PostUpdate
+from backend.app.db import db_post, db_friend
 
 router = APIRouter(prefix="/posts", tags=["Posts"])
 
 
-# ─────────────────────────────────────────────
-# CREATE - Create a new post
-# ─────────────────────────────────────────────
-
 @router.post("/", status_code=201)
 def create_post(post_data: PostCreate, db: Session = Depends(get_db)):
     # TODO: Add current_user dependency from auth
-    # TODO: Create new Post with current_user.id as user_id
-    # TODO: Save to database
-    # TODO: Return new post
+    # TODO: Call db_post.create_post(db, post_data, current_user.id)
     pass
 
-
-# ─────────────────────────────────────────────
-# READ - Get my personal wall
-# ─────────────────────────────────────────────
 
 @router.get("/me")
 def get_my_wall(db: Session = Depends(get_db)):
     # TODO: Add current_user dependency from auth
-    # TODO: Get all posts where user_id == current_user.id
-    # TODO: Order by newest first (created_at descending)
-    # TODO: Return list of posts
+    # TODO: Call db_post.get_user_wall(db, current_user.id)
     pass
 
-
-# ─────────────────────────────────────────────
-# READ - Get friends feed (all friends posts combined)
-# ─────────────────────────────────────────────
 
 @router.get("/feed")
 def get_friends_feed(db: Session = Depends(get_db)):
     # TODO: Add current_user dependency from auth
-    # TODO: Find all accepted friendships for current_user
-    # TODO: Collect all friend user IDs
-    # TODO: Get all posts from those friends
-    # TODO: Order by newest first
-    # TODO: Return list of posts
+    # TODO: Call db_friend.get_friend_ids(db, current_user.id) to get friend IDs
+    # TODO: Call db_post.get_friends_feed(db, friend_ids)
     pass
 
-
-# ─────────────────────────────────────────────
-# READ - Get a single post by ID
-# ─────────────────────────────────────────────
 
 @router.get("/{post_id}")
 def get_post(post_id: int, db: Session = Depends(get_db)):
-    # TODO: Find post by ID
-    # TODO: Raise 404 if not found
-    # TODO: Return post
-    pass
+    # TODO: Call db_post.get_post_by_id(db, post_id)
+    return db_post.get_post_by_id(db, post_id)
 
-
-# ─────────────────────────────────────────────
-# UPDATE - Edit a post
-# ─────────────────────────────────────────────
 
 @router.put("/{post_id}")
 def update_post(post_id: int, update_data: PostUpdate, db: Session = Depends(get_db)):
     # TODO: Add current_user dependency from auth
-    # TODO: Find post by ID → raise 404 if not found
-    # TODO: Check if current_user is the author → raise 403 if not
-    # TODO: Update content
-    # TODO: Save and return updated post
+    # TODO: Call db_post.update_post(db, post_id, update_data, current_user.id)
     pass
 
-
-# ─────────────────────────────────────────────
-# DELETE - Delete a post
-# ─────────────────────────────────────────────
 
 @router.delete("/{post_id}", status_code=204)
 def delete_post(post_id: int, db: Session = Depends(get_db)):
     # TODO: Add current_user dependency from auth
-    # TODO: Find post by ID → raise 404 if not found
-    # TODO: Check if current_user is the author → raise 403 if not
-    # TODO: Delete post from database
+    # TODO: Call db_post.delete_post(db, post_id, current_user.id)
     pass
