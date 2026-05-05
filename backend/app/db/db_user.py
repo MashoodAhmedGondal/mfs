@@ -104,12 +104,7 @@ def update_user(db: Session, request: UserUpdate, current_user: User):
 # ─────────────────────────────────────────────
 
 def delete_user(db: Session, current_user: User):
-    print(f"current_user.id: {current_user.id}")  # ← ADD
-    print(f"current_user type: {type(current_user)}")  # ← ADD
     user = db.query(User).filter(User.id == current_user.id).first()
-    print(f"user found: {user}")  # ← ADD
-    print(f"user id: {user.id if user else 'NOT FOUND'}")  # ← ADD
-
     if not user:
         raise HTTPException(status_code=400, detail="User does not exist")
 
