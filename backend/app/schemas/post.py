@@ -14,6 +14,10 @@ from datetime import datetime
 class PostCreate(BaseModel):
     """Used when creating a new post → POST /posts/"""
     # TODO: Add fields - content, optional group_id
+    content: str
+    group_id: int
+    class Config:
+        from_attributes = True
 
 class PostUpdate(BaseModel):
     """Used when editing a post → PUT /posts/{post_id}"""
@@ -27,6 +31,11 @@ class PostUpdate(BaseModel):
 class PostResponse(BaseModel):
     """Returned after create, get, update post"""
     # TODO: Add fields - id, content, user_id, group_id, created_at
+    id: int
+    content: str
+    created_at: datetime
+    user_id: int
+    group_id: int
 
     class Config:
         from_attributes = True
