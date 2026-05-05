@@ -5,6 +5,8 @@
 from sqlalchemy.orm import Session
 from backend.app.models.user import User
 from backend.app.schemas.user import UserCreate, UserUpdate
+from fastapi import HTTPException
+from .hash import Hash
 
 
 # ─────────────────────────────────────────────
@@ -12,6 +14,15 @@ from backend.app.schemas.user import UserCreate, UserUpdate
 # ─────────────────────────────────────────────
 
 def create_user(db: Session, request: UserCreate):
+    new_user = User(
+        username=request.username,
+        email=request.email,
+        hashed_password= Hash.bcrypt(request.password)
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user
     # TODO: Check if email already exists → raise 400 if it does
     # TODO: Check if username already exists → raise 400 if it does
     # TODO: Hash the password using passlib
@@ -20,45 +31,63 @@ def create_user(db: Session, request: UserCreate):
     # TODO: db.commit()
     # TODO: db.refresh(new_user)
     # TODO: return new_user
-    # pass
-    new_user = User(
-        username=request.username,
-        email=request.email,
-        hashed_password=request.password,
-    )
-    db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
-    return new_user
+
 
 # ─────────────────────────────────────────────
 # READ
 # ─────────────────────────────────────────────
 
 def get_user_by_id(db: Session, user_id: int):
+    database_user_by_id = db.query(User).filter(User.id == user_id).first()
+    return database_user_by_id
     # TODO: db.query(User).filter(User.id == user_id).first()
     # TODO: raise 404 if not found
     # TODO: return user
-    pass
 
 
 def get_user_by_email(db: Session, email: str):
+    database_user_by_email = db.query(User).filter(User.email == email).first()
+    return database_user_by_email
     # TODO: db.query(User).filter(User.email == email).first()
     # TODO: return user or None
-    pass
+
+def get_user_by_username(db: Session, username: str):
+    database_user_by_username = db.query(User).filter(User.username == username).first()
+    return database_user_by_username
+    # TODO: db.query(User).filter(User.email == email).first()
+    # TODO: return user or None
 
 
 def get_all_users(db: Session):
     # TODO: db.query(User).all()
     # TODO: return list of users
-    # pass
-    return db.query(User).all()
+    pass
+
 
 # ─────────────────────────────────────────────
 # UPDATE
 # ─────────────────────────────────────────────
 
-def update_user(db: Session, user_id: int, request: UserUpdate, current_user: User):
+def update_user(db: Session, request: UserUpdate, current_user: User):
+    current_user = db.query(User).filter(User.id == current_user.id).first()
+    if request.username is not None:
+        current_user.username = request.username
+
+    if request.email is not None:
+        current_user.email = request.email
+
+    if request.new_password is not None and request.old_password is not None:
+        if Hash.verify(current_user.hashed_password, request.old_password):
+            current_user.hashed_password = Hash.bcrypt(request.new_password)
+        else:
+            raise HTTPException(status_code=400, detail="Entered password is incorrect")
+
+    if request.bio is not None:
+        current_user.bio = request.bio
+
+    db.commit()
+    db.refresh(current_user)
+    return current_user
     # TODO: Find user by ID → raise 404 if not found
     # TODO: Check current_user.id == user_id → raise 403 if not
     # TODO: Update username if provided
@@ -73,9 +102,12 @@ def update_user(db: Session, user_id: int, request: UserUpdate, current_user: Us
 # DELETE
 # ─────────────────────────────────────────────
 
-def delete_user(db: Session, user_id: int, current_user: User):
+def delete_user(db: Session, current_user: User):
+    delete_user = db.query(User).filter(User.id == current_user.id).first()
+    db.delete(delete_user)
+    db.commit()
+    return {"message": "Account deleted successfully"}
     # TODO: Find user by ID → raise 404 if not found
     # TODO: Check current_user.id == user_id → raise 403 if not
     # TODO: db.delete(user)
     # TODO: db.commit()
-    pass
