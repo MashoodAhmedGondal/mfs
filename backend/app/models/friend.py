@@ -22,6 +22,7 @@ class Friendship(Base):
     sender_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     receiver_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     status = Column(SQLEnum(FriendshipStatus), default=FriendshipStatus.PENDING, nullable=False)
+    # 🪲🪲🪲 DB time is not correct. It's 2 hours behind. Probably because of timezone issues.
     created_at = Column(DateTime, default=func.now(), nullable=False) # When friendship request was created
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False) # When friendship request was last updated (status change)
 
