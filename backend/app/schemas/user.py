@@ -21,7 +21,6 @@ class UserCreate(BaseModel):
 class UserUpdate(BaseModel):
     """Used when updating a profile → PUT /users/me/profile"""
     username: Optional[str] = None
-    usernamenew: str | None = None
     email: Optional[str] = None
     old_password: Optional[str] = None
     new_password: Optional[str] = None
