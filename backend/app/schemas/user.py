@@ -3,8 +3,8 @@
 # These define what data comes IN and what data goes OUT
 
 from pydantic import BaseModel
-from typing import Optional
-from datetime import datetime
+from typing import Optional # ⚠️ Not required...
+from datetime import datetime # ⚠️ Not used...
 
 # ─────────────────────────────────────────────
 # INPUT SCHEMAS (data we RECEIVE from the user)
@@ -21,6 +21,7 @@ class UserCreate(BaseModel):
 class UserUpdate(BaseModel):
     """Used when updating a profile → PUT /users/me/profile"""
     username: Optional[str] = None
+    usernamenew: str | None = None
     email: Optional[str] = None
     old_password: Optional[str] = None
     new_password: Optional[str] = None

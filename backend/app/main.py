@@ -15,7 +15,7 @@ from backend.app.config import settings
 from backend.app.database import engine, Base
 
 # Import all models so tables get created
-import backend.app.models
+import backend.app.models 
 
 # Import all routers
 from backend.app.routers import users, posts, friends, groups, messages

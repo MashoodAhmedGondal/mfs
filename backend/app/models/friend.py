@@ -14,7 +14,7 @@ class Friendship(Base):
     sender_id = Column(Integer, ForeignKey("users.id"))
     receiver_id = Column(Integer, ForeignKey("users.id"))
     status = Column(String, default="pending")  # pending, accepted, denied
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.utcnow) # ⚠️ Sove the utcnow problem, it's deprecated.
 
     # Relationships
     sender = relationship("User", foreign_keys=[sender_id], back_populates="sent_requests")

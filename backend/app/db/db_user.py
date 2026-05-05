@@ -17,6 +17,7 @@ def create_user(db: Session, request: UserCreate):
     new_user = User(
         username=request.username,
         email=request.email,
+        bio=request.bio,
         hashed_password= Hash.bcrypt(request.password)
     )
     db.add(new_user)
