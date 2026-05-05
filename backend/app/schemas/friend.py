@@ -12,7 +12,11 @@ from datetime import datetime
 
 class FriendshipResponse(BaseModel):
     """Returned after sending, accepting, or denying a friend request"""
-    # TODO: Add fields - id, sender_id, receiver_id, status, created_at
+    id: int
+    sender_id: int
+    receiver_id: int
+    status: str
+    created_at: datetime
 
     class Config:
         from_attributes = True

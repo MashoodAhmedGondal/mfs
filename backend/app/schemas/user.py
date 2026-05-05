@@ -4,7 +4,7 @@
 
 from pydantic import BaseModel
 from typing import Optional # ⚠️ Not required...
-from datetime import datetime # ⚠️ Not used...
+# from datetime import datetime # ⚠️ Not used...
 
 # ─────────────────────────────────────────────
 # INPUT SCHEMAS (data we RECEIVE from the user)
@@ -28,9 +28,9 @@ class UserUpdate(BaseModel):
 
     # TODO: Add optional fields - username, bio
 
-class UserLogin(BaseModel):
-    """Used when logging in → POST /users/login"""
-    # TODO: Add fields - email, password
+# class UserLogin(BaseModel): 
+#     """Used when logging in → POST /users/login"""
+#     # TODO: Add fields - email, password
 
 
 # ─────────────────────────────────────────────

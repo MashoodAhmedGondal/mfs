@@ -10,8 +10,9 @@ from backend.app.db import db_friend
 router = APIRouter(prefix="/friends", tags=["Friends"])
 
 
-@router.post("/request/{user_id}", status_code=201)
+@router.post("/request/{user_id}", status_code=201) # status_code=201 means "Created"
 def send_friend_request(user_id: int, db: Session = Depends(get_db)):
+    
     # TODO: Add current_user dependency from auth
     # TODO: Call db_friend.send_friend_request(db, current_user.id, user_id)
     pass
