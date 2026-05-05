@@ -3,6 +3,7 @@
 # These are called by routers/posts.py
 from datetime import datetime
 
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from backend.app.models.post import Post
 from backend.app.models.user import User
@@ -12,7 +13,7 @@ from backend.app.schemas.post import PostCreate, PostUpdate
 # CREATE
 # ─────────────────────────────────────────────
 
-def create_post(db: Session, request: PostCreate, user_id: int, group_id: int):
+def create_post(db: Session, request: PostCreate, user_id: int, group_id: int | None = None):
     new_post = Post(
         content=request.content,
         created_at=datetime.utcnow(),
@@ -23,12 +24,6 @@ def create_post(db: Session, request: PostCreate, user_id: int, group_id: int):
     db.commit()
     db.refresh(new_post)
     return new_post
-    # TODO: Create new Post object with user_id and content
-    # TODO: db.add(new_post)
-    # TODO: db.commit()
-    # TODO: db.refresh(new_post)
-    # TODO: return new_post
-    pass
 
 
 # ─────────────────────────────────────────────
@@ -36,18 +31,20 @@ def create_post(db: Session, request: PostCreate, user_id: int, group_id: int):
 # ─────────────────────────────────────────────
 
 def get_post_by_id(db: Session, post_id: int):
-    # TODO: db.query(Post).filter(Post.id == post_id).first()
-    # TODO: raise 404 if not found
-    # TODO: return post
-    pass
+    post = db.query(Post).filter(Post.id == post_id).first()
+
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+
+    return post
+
 
 
 def get_user_wall(db: Session, user_id: int):
-    # TODO: Get all posts where user_id == user_id and group_id == None
-    # TODO: Order by created_at descending (newest first)
-    # TODO: return list of posts
-    # pass
-    return db.query(Post).filter(Post.user_id == user_id).order_by(Post.created_at).all()
+    # TODO: Get all posts where user_id == user_id and ->> group_id == None  <<-
+    l = db.query(Post).filter(Post.user_id == user_id).order_by(Post.created_at).all()
+    print(user_id, l)
+    return l
 
 
 def get_friends_feed(db: Session, friend_ids: list):
@@ -56,19 +53,28 @@ def get_friends_feed(db: Session, friend_ids: list):
     # TODO: return list of posts
     pass
 
+def get_posts_by_user_id(db, user_id):
+    return db.query(Post).filter(Post.user_id == user_id).order_by(Post.created_at).all()
 
 # ─────────────────────────────────────────────
 # UPDATE
 # ─────────────────────────────────────────────
 
 def update_post(db: Session, post_id: int, request: PostUpdate, current_user_id: int):
-    # TODO: Find post by ID → raise 404 if not found
-    # TODO: Check post.user_id == current_user_id → raise 403 if not
-    # TODO: Update content
-    # TODO: db.commit()
-    # TODO: db.refresh(post)
-    # TODO: return updated post
-    pass
+    post = db.query(Post).filter(Post.id == post_id).first()
+
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    if post.user_id != current_user_id:
+        raise HTTPException(status_code=403, detail="You are not allowed to update this post")
+
+    if not request.content:
+        raise HTTPException(status_code=400, detail="Content not provided")
+
+    post.content = request.content
+    db.commit()
+    db.refresh(post)
+    return post
 
 
 # ─────────────────────────────────────────────
@@ -76,8 +82,14 @@ def update_post(db: Session, post_id: int, request: PostUpdate, current_user_id:
 # ─────────────────────────────────────────────
 
 def delete_post(db: Session, post_id: int, current_user_id: int):
-    # TODO: Find post by ID → raise 404 if not found
-    # TODO: Check post.user_id == current_user_id → raise 403 if not
-    # TODO: db.delete(post)
-    # TODO: db.commit()
-    pass
+    post = db.query(Post).filter(Post.id == post_id).first()
+
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    if post.user_id != current_user_id:
+        raise HTTPException(status_code=403, detail="You are not allowed to update this post")
+
+    db.delete(post)
+    db.commit()
+    return {"message": "The post deleted successfully"}
+

@@ -2,8 +2,7 @@
 # Pydantic schemas for Post
 # These define what data comes IN and what data goes OUT
 
-from pydantic import BaseModel
-from typing import Optional
+from pydantic import BaseModel, Field, field_validator
 from datetime import datetime
 
 
@@ -13,15 +12,32 @@ from datetime import datetime
 
 class PostCreate(BaseModel):
     """Used when creating a new post → POST /posts/"""
-    # TODO: Add fields - content, optional group_id
     content: str
     group_id: int
+
+    @field_validator("content")
+    def content_not_empty(cls, v):
+        if not v.strip():
+            raise ValueError("Content cannot be empty")
+        return v
+
     class Config:
         from_attributes = True
 
+
+
+
+
 class PostUpdate(BaseModel):
     """Used when editing a post → PUT /posts/{post_id}"""
-    # TODO: Add fields - content
+    content: str
+
+    @field_validator("content")
+    def content_not_empty(cls, v):
+        if not v.strip():
+            raise ValueError("Content cannot be empty")
+        return v
+
 
 
 # ─────────────────────────────────────────────
@@ -30,7 +46,6 @@ class PostUpdate(BaseModel):
 
 class PostResponse(BaseModel):
     """Returned after create, get, update post"""
-    # TODO: Add fields - id, content, user_id, group_id, created_at
     id: int
     content: str
     created_at: datetime
