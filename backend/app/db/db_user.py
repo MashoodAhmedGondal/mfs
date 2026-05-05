@@ -17,7 +17,9 @@ def create_user(db: Session, request: UserCreate):
     new_user = User(
         username=request.username,
         email=request.email,
+        bio=request.bio,
         hashed_password= Hash.bcrypt(request.password)
+
     )
     db.add(new_user)
     db.commit()
@@ -69,25 +71,25 @@ def get_all_users(db: Session):
 # ─────────────────────────────────────────────
 
 def update_user(db: Session, request: UserUpdate, current_user: User):
-    current_user = db.query(User).filter(User.id == current_user.id).first()
+    user = db.query(User).filter(User.id == current_user.id).first()
     if request.username is not None:
-        current_user.username = request.username
+        user.username = request.username
 
     if request.email is not None:
-        current_user.email = request.email
+        user.email = request.email
 
     if request.new_password is not None and request.old_password is not None:
-        if Hash.verify(current_user.hashed_password, request.old_password):
-            current_user.hashed_password = Hash.bcrypt(request.new_password)
+        if Hash.verify(user.hashed_password, request.old_password):
+            user.hashed_password = Hash.bcrypt(request.new_password)
         else:
             raise HTTPException(status_code=400, detail="Entered password is incorrect")
 
     if request.bio is not None:
-        current_user.bio = request.bio
+        user.bio = request.bio
 
     db.commit()
-    db.refresh(current_user)
-    return current_user
+    db.refresh(user)
+    return user
     # TODO: Find user by ID → raise 404 if not found
     # TODO: Check current_user.id == user_id → raise 403 if not
     # TODO: Update username if provided
@@ -95,7 +97,6 @@ def update_user(db: Session, request: UserUpdate, current_user: User):
     # TODO: db.commit()
     # TODO: db.refresh(user)
     # TODO: return updated user
-    pass
 
 
 # ─────────────────────────────────────────────
@@ -103,8 +104,16 @@ def update_user(db: Session, request: UserUpdate, current_user: User):
 # ─────────────────────────────────────────────
 
 def delete_user(db: Session, current_user: User):
-    delete_user = db.query(User).filter(User.id == current_user.id).first()
-    db.delete(delete_user)
+    print(f"current_user.id: {current_user.id}")  # ← ADD
+    print(f"current_user type: {type(current_user)}")  # ← ADD
+    user = db.query(User).filter(User.id == current_user.id).first()
+    print(f"user found: {user}")  # ← ADD
+    print(f"user id: {user.id if user else 'NOT FOUND'}")  # ← ADD
+
+    if not user:
+        raise HTTPException(status_code=400, detail="User does not exist")
+
+    db.delete(user)
     db.commit()
     return {"message": "Account deleted successfully"}
     # TODO: Find user by ID → raise 404 if not found
