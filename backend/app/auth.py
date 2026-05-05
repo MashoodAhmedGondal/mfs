@@ -40,8 +40,8 @@ def get_current_user(
 
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[ALGORITHM])
-        email: str = payload.get("sub")
-        if email is None:
+        user_id: str = payload.get("sub")
+        if user_id is None:
             raise HTTPException(status_code=401, detail="Could not validate credentials")
 
     except ExpiredSignatureError:
@@ -51,7 +51,7 @@ def get_current_user(
         raise HTTPException(status_code=401, detail="Could not validate credentials")
 
     user = db.execute(
-        select(User).where(User.email == email)
+        select(User).where(User.id == int(user_id))
     ).scalar_one_or_none()
 
     if user is None:
