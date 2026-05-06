@@ -13,12 +13,12 @@ from backend.app.schemas.post import PostCreate, PostUpdate
 # CREATE
 # ─────────────────────────────────────────────
 
-def create_post(db: Session, request: PostCreate, user_id: int, group_id: int | None = None):
+def create_post(db: Session, request: PostCreate, user_id: int):
     new_post = Post(
         content=request.content,
         created_at=datetime.utcnow(),
         user_id=user_id,
-        group_id=group_id
+        group_id= request.group_id
     )
     db.add(new_post)
     db.commit()
@@ -41,17 +41,12 @@ def get_post_by_id(db: Session, post_id: int):
 
 
 def get_user_wall(db: Session, user_id: int):
-    # TODO: Get all posts where user_id == user_id and ->> group_id == None  <<-
-    l = db.query(Post).filter(Post.user_id == user_id).order_by(Post.created_at).all()
-    print(user_id, l)
-    return l
+    return db.query(Post).filter(Post.user_id == user_id, Post.group_id.is_(None)).order_by(Post.created_at).all()
 
 
 def get_friends_feed(db: Session, friend_ids: list):
-    # TODO: Get all posts where user_id is in friend_ids and group_id == None
-    # TODO: Order by created_at descending (newest first)
-    # TODO: return list of posts
-    pass
+    return db.query(Post).filter(Post.user_id.in_(friend_ids), Post.group_id.is_(None)).order_by(Post.created_at).all()
+
 
 def get_posts_by_user_id(db, user_id):
     return db.query(Post).filter(Post.user_id == user_id).order_by(Post.created_at).all()
