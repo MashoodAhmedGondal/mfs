@@ -49,9 +49,7 @@ def get_user_by_username(db: Session, username: str):
 
 
 def get_all_users(db: Session):
-    # TODO: db.query(User).all()
-    # TODO: return list of users
-    pass
+    return db.query(User).all()
 
 
 # ─────────────────────────────────────────────

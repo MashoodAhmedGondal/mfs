@@ -13,7 +13,7 @@ from backend.app.db import db_user
 from backend.app.auth import create_access_token, get_current_user
 from backend.app.db.hash import Hash
 from backend.app.models.user import User
-
+from typing import List
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -74,4 +74,7 @@ def delete_account(db: Session = Depends(get_db), current_user: User = Depends(g
     return db_user.delete_user(db,current_user)
 
 
+@router.get("/all/users", response_model=List[UserResponse],summary="View Other Users", description="Current user can see all other users")
+def get_all_user(db: Session = Depends(get_db) , current_user: User = Depends(get_current_user)):
+    return db_user.get_all_users(db)
 
