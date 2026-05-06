@@ -1,9 +1,10 @@
 # models/friend.py
 # Friendship table definition
 
-from sqlalchemy import Column, Integer, DateTime, ForeignKey, CheckConstraint, UniqueConstraint, Index, Enum as SQLEnum, func
+from sqlalchemy import Column, Integer, DateTime, ForeignKey, CheckConstraint, UniqueConstraint, Index, Enum as SQLEnum
 from sqlalchemy.orm import relationship, Session
 from backend.app.database import Base
+from backend.app.auth import get_netherlands_time
 from enum import Enum
 
 
@@ -22,14 +23,13 @@ class Friendship(Base):
     sender_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     receiver_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     status = Column(SQLEnum(FriendshipStatus), default=FriendshipStatus.PENDING, nullable=False)
-    # 🪲🪲🪲 DB time is not correct. It's 2 hours behind. Probably because of timezone issues.
-    created_at = Column(DateTime, default=func.now(), nullable=False) # When friendship request was created
-    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False) # When friendship request was last updated (status change)
+    created_at = Column(DateTime, default=get_netherlands_time, nullable=False) # When friendship request was created
+    updated_at = Column(DateTime, default=get_netherlands_time, onupdate=get_netherlands_time, nullable=False) # When friendship request was last updated (status change)
 
     # SQLEnum is used to store the status as a string in the database, while allowing us to work with it as an enum in Python for better readability and type safety.
     # ℹ️ We use ondelete="CASCADE" to automatically delete friendships if a user is deleted, preventing orphaned records.
     # ⚠️ Note: UniqueConstraint prevents (A→B) duplicates, but NOT (A→B) + (B→A). Use check_existing_friendship() before creating.
-    # onupdate=func.now() ensures updated_at is refreshed whenever the record is updated, allowing us to track when the status changes.
+    # ✅ Timestamps use Netherlands timezone (Europe/Amsterdam) via get_netherlands_time() for consistency with the rest of the app.
 
     # Relationships
     sender = relationship("User", foreign_keys=[sender_id], back_populates="sent_requests")
