@@ -20,7 +20,7 @@ def create_post(post_data: PostCreate, db: Session = Depends(get_db),current_use
     return db_post.create_post(db, post_data,current_user.id, 0)
 
 
-@router.get("/me", response_model=List[PostResponse])
+@router.get("/my_wall", response_model=List[PostResponse], summary="Get all posts of current user")
 def get_my_wall(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     return db_post.get_user_wall(db, current_user.id)
 
@@ -32,23 +32,23 @@ def get_friends_feed(db: Session = Depends(get_db)):
     pass
 
 
-@router.get("/{user_id}/posts", response_model=List[PostResponse], description="Get another user's posts")
+@router.get("/their_wall/{user_id}", response_model=List[PostResponse], description="Get another user's posts")
 def get_a_user_posts(user_id: int, db: Session = Depends(get_db)):
     return db_post.get_posts_by_user_id(db, user_id)
 
 
 
-@router.get("/{post_id}")
+@router.get("/{post_id}", response_model=PostResponse, summary="Get a specific post")
 def get_post(post_id: int, db: Session = Depends(get_db)):
     return db_post.get_post_by_id(db, post_id)
 
 
-@router.put("/{post_id}", response_model=PostResponse,summary="Update one of my posts", description="Permanently Update the post")
+@router.put("/update/{post_id}", response_model=PostResponse,summary="Update one of my posts", description="Permanently Update the post")
 def update_post(post_id: int, update_data: PostUpdate, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
     return db_post.update_post(db, post_id, update_data, current_user.id)
 
 
-@router.delete("/{post_id}", status_code=204, summary="Delete my post",description="Permanently delete the post")
+@router.delete("/del/{post_id}", status_code=204, summary="Delete my post",description="Permanently delete the post")
 def delete_post(post_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     return db_post.delete_post(db, post_id, current_user.id)
 
