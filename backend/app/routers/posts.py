@@ -17,19 +17,17 @@ router = APIRouter(prefix="/posts", tags=["Posts"])
 
 @router.post("/", response_model=PostResponse, status_code=201, summary="Create a new post")
 def create_post(post_data: PostCreate, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
-    return db_post.create_post(db, post_data,current_user.id, 0)
+    return db_post.create_post(db, post_data,current_user.id)
 
 
-@router.get("/my_wall", response_model=List[PostResponse], summary="Get all posts of current user")
+@router.get("/my_wall", response_model=List[PostResponse], summary="Get all posts of current user, without group posts")
 def get_my_wall(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     return db_post.get_user_wall(db, current_user.id)
 
-@router.get("/feed", description="That will implement after friend relations done")
-def get_friends_feed(db: Session = Depends(get_db)):
-    # TODO: Add current_user dependency from auth
-    # TODO: Call db_friend.get_friend_ids(db, current_user.id) to get friend IDs
-    # TODO: Call db_post.get_friends_feed(db, friend_ids)
-    pass
+@router.get("/feed", response_model=List[PostResponse], description="That will implement after friend relations done")
+def get_friends_feed(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    friends_ids = db_friend.get_friend_ids(db, current_user.id)
+    return db_post.get_friends_feed(db, friends_ids)
 
 
 @router.get("/their_wall/{user_id}", response_model=List[PostResponse], description="Get another user's posts")

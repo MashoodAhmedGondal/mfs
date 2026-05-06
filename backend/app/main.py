@@ -9,7 +9,10 @@ Quick Start:
    5. Run `fastapi dev` from project root
    6. Visit http://localhost:8000/docs
 """
+from importlib import reload
 
+import fastapi
+import uvicorn
 from fastapi import FastAPI
 from backend.app.config import settings
 from backend.app.database import engine, Base
@@ -78,3 +81,14 @@ def health_check():
         "status": "healthy",
         "environment": settings.ENVIRONMENT,
     }
+
+
+# # for starting to debug
+# if __name__ == '__main__':
+#     uvicorn.run(
+#         "main:app",
+#         host="127.0.0.1",
+#         port=8000,
+#         reload=False,
+#         log_level="debug" # "info" | "error"
+#     )
