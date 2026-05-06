@@ -9,9 +9,14 @@ from backend.app.database import get_db
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
-NETHERLANDS_TZ = ZoneInfo("Europe/Amsterdam")
+NETHERLANDS_TZ = ZoneInfo("Europe/Amsterdam") # ❓Learn: ZoneInfo is a built-in Python module for timezone handling, available in Python 3.9+. It provides access to the IANA time zone database, allowing us to work with timezones like "Europe/Amsterdam" without external dependencies. This ensures our timestamps are consistent with the local time in the Netherlands, which is important for our app's users and logs.
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="users/login")
+
+
+def get_netherlands_time():
+    """Get current time in Netherlands timezone for database timestamps"""
+    return datetime.now(NETHERLANDS_TZ)
 
 
 def create_access_token(data: dict) -> dict:

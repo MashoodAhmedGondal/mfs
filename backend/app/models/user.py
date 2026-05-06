@@ -15,8 +15,8 @@ class User(Base):
     email = Column(String, unique=True, index=True)
     hashed_password = Column(String)
     bio = Column(String, nullable=True)
-    role = Column(String, default="user")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    role = Column(String, default="user") # ⚠️`We're gonna define classes (future) for roles I guess`
+    created_at = Column(DateTime, default=datetime.utcnow) # ⚠️ Sove the utcnow problem, it's deprecated.
 
     # Relationships
     posts = relationship("Post", back_populates="author")
