@@ -42,7 +42,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
 
 """ ✅✅  With Authorization ✅✅"""
 @router.get("/all", response_model=List[UserResponse],summary="View all account in Database", description="Get all user from database")
-def get_all_users(db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+def get_all_users(db: Session = Depends(get_db)):
     return db_user.get_all_users(db)
 
 """ ✅✅  With Authorization ✅✅"""""
