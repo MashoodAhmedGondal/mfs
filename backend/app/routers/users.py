@@ -13,7 +13,7 @@ from backend.app.db import db_user
 from backend.app.auth import create_access_token, get_current_user
 from backend.app.db.hash import Hash
 from backend.app.models.user import User
-from typing import List
+
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -27,6 +27,7 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
     existing_user = db_user.get_user_by_username(db, user_data.username)
     if existing_user:
         raise HTTPException(status_code=400, detail="Username already registered")
+    
     return db_user.create_user(db, user_data)
 
 #✅
@@ -46,6 +47,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
         "session_expires": token_data["expire_time"].strftime("%I:%M:%S %p"),
         "expires_in_minutes": ACCESS_TOKEN_EXPIRE_MINUTES
     }
+
 
 """ ✅✅  With Authorization ✅✅"""""
 @router.get("/me/profile", response_model=UserResponse,summary="Current user account", description="Current user view his account account with Auth")
@@ -68,13 +70,8 @@ def update_profile(update_data: UserUpdate, db: Session = Depends(get_db),curren
     return db_user.update_user(db,update_data,current_user)
 
 
-""" ✅✅  With Authorization ✅✅"""
-@router.delete("/me", status_code=200, summary="Delete my account",description="Permanently deletes the current user account")
-def delete_account(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return db_user.delete_user(db,current_user)
-
-
-@router.get("/all/users", response_model=List[UserResponse],summary="View Other Users", description="Current user can see all other users")
-def get_all_user(db: Session = Depends(get_db) , current_user: User = Depends(get_current_user)):
-    return db_user.get_all_users(db)
+# """ ✅✅  With Authorization ✅✅"""
+# @router.delete("/me", status_code=200, summary="Delete my account",description="Permanently deletes the current user account")
+# def delete_account(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+#     return db_user.delete_user(db,current_user)
 

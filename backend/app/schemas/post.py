@@ -13,7 +13,7 @@ from datetime import datetime
 class PostCreate(BaseModel):
     """Used when creating a new post → POST /posts/"""
     content: str
-    group_id: int
+    # group_id: int | None = None
 
     @field_validator("content")
     def content_not_empty(cls, v):
@@ -50,7 +50,7 @@ class PostResponse(BaseModel):
     content: str
     created_at: datetime
     user_id: int
-    group_id: int
+    # group_id: int | None = None
 
     class Config:
         from_attributes = True

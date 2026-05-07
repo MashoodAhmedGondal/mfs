@@ -16,7 +16,7 @@ class UserCreate(BaseModel):
     email: str
     password: str
     bio: Optional[str] = None
-
+ 
 class UserUpdate(BaseModel):
     """Used when updating a profile → PUT /users/me/profile"""
     username: Optional[str] = None
@@ -25,7 +25,7 @@ class UserUpdate(BaseModel):
     new_password: Optional[str] = None
     bio: Optional[str] = None
 
-
+ 
 # class UserLogin(BaseModel): 
 #     """Used when logging in → POST /users/login"""
 #     # TODO: Add fields - email, password

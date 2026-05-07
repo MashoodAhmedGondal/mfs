@@ -9,7 +9,10 @@ Quick Start:
    5. Run `fastapi dev` from project root
    6. Visit http://localhost:8000/docs
 """
+from importlib import reload
 
+import fastapi
+import uvicorn
 from fastapi import FastAPI
 from backend.app.config import settings
 from backend.app.database import engine, Base
@@ -42,8 +45,8 @@ app = FastAPI(
 app.include_router(users.router)     # /users endpoints
 app.include_router(posts.router)     # /posts endpoints
 app.include_router(friends.router)   # /friends endpoints
-app.include_router(groups.router)    # /groups endpoints
-app.include_router(messages.router)  # /messages endpoints
+# app.include_router(groups.router)    # /groups endpoints
+# app.include_router(messages.router)  # /messages endpoints
 
 
 # ==============================================================================
@@ -61,20 +64,31 @@ def read_root():
     }
 
 
-@app.get("/config")
-def get_config():
-    return {
-        "app_name": settings.APP_NAME,
-        "environment": settings.ENVIRONMENT,
-        "debug": settings.DEBUG,
-        "database": settings.DATABASE_URL,
-        "log_level": settings.LOG_LEVEL,
-    }
+# @app.get("/config")
+# def get_config():
+#     return {
+#         "app_name": settings.APP_NAME,
+#         "environment": settings.ENVIRONMENT,
+#         "debug": settings.DEBUG,
+#         "database": settings.DATABASE_URL,
+#         "log_level": settings.LOG_LEVEL,
+#     }
 
 
-@app.get("/health")
-def health_check():
-    return {
-        "status": "healthy",
-        "environment": settings.ENVIRONMENT,
-    }
+# @app.get("/health")
+# def health_check():
+#     return {
+#         "status": "healthy",
+#         "environment": settings.ENVIRONMENT,
+#     }
+
+
+# # for starting to debug
+# if __name__ == '__main__':
+#     uvicorn.run(
+#         "main:app",
+#         host="127.0.0.1",
+#         port=8000,
+#         reload=False,
+#         log_level="debug" # "info" | "error"
+#     )

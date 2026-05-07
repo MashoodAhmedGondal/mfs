@@ -27,7 +27,6 @@ def create_user(db: Session, request: UserCreate):
     return new_user
 
 
-
 # ─────────────────────────────────────────────
 # READ
 # ─────────────────────────────────────────────
@@ -37,11 +36,9 @@ def get_user_by_id(db: Session, user_id: int):
     return database_user_by_id
 
 
-
 def get_user_by_email(db: Session, email: str):
     database_user_by_email = db.query(User).filter(User.email == email).first()
     return database_user_by_email
-
 
 def get_user_by_username(db: Session, username: str):
     database_user_by_username = db.query(User).filter(User.username == username).first()
@@ -49,7 +46,9 @@ def get_user_by_username(db: Session, username: str):
 
 
 def get_all_users(db: Session):
-    return db.query(User).all()
+    # TODO: db.query(User).all()
+    # TODO: return list of users
+    pass
 
 
 # ─────────────────────────────────────────────
@@ -77,16 +76,15 @@ def update_user(db: Session, request: UserUpdate, current_user: User):
     db.refresh(user)
     return user
 
-
 # ─────────────────────────────────────────────
 # DELETE
 # ─────────────────────────────────────────────
 
-def delete_user(db: Session, current_user: User):
-    user = db.query(User).filter(User.id == current_user.id).first()
-    if not user:
-        raise HTTPException(status_code=400, detail="User does not exist")
+# def delete_user(db: Session, current_user: User):
+#     user = db.query(User).filter(User.id == current_user.id).first()
+#     if not user:
+#         raise HTTPException(status_code=400, detail="User does not exist")
 
-    db.delete(user)
-    db.commit()
-    return {"message": "Account deleted successfully"}
+#     db.delete(user)
+#     db.commit()
+#     return {"message": "Account deleted successfully"}
