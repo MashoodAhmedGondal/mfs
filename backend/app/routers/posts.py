@@ -41,14 +41,14 @@ def get_post(post_id: int, db: Session = Depends(get_db)):
     return db_post.get_post_by_id(db, post_id)
 
 
-@router.put("/update/{post_id}", response_model=PostResponse,summary="Update one of my posts", description="Permanently Update the post")
-def update_post(post_id: int, update_data: PostUpdate, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
-    return db_post.update_post(db, post_id, update_data, current_user.id)
+# @router.put("/update/{post_id}", response_model=PostResponse,summary="Update one of my posts", description="Permanently Update the post")
+# def update_post(post_id: int, update_data: PostUpdate, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+#     return db_post.update_post(db, post_id, update_data, current_user.id)
 
 
-@router.delete("/del/{post_id}", status_code=204, summary="Delete my post",description="Permanently delete the post")
-def delete_post(post_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return db_post.delete_post(db, post_id, current_user.id)
+# @router.delete("/del/{post_id}", status_code=204, summary="Delete my post",description="Permanently delete the post")
+# def delete_post(post_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+#     return db_post.delete_post(db, post_id, current_user.id)
 
 
 

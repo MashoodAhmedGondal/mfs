@@ -103,15 +103,15 @@ def update_user(db: Session, request: UserUpdate, current_user: User):
 # DELETE
 # ─────────────────────────────────────────────
 
-def delete_user(db: Session, current_user: User):
-    user = db.query(User).filter(User.id == current_user.id).first()
-    if not user:
-        raise HTTPException(status_code=400, detail="User does not exist")
+# def delete_user(db: Session, current_user: User):
+#     user = db.query(User).filter(User.id == current_user.id).first()
+#     if not user:
+#         raise HTTPException(status_code=400, detail="User does not exist")
 
-    db.delete(user)
-    db.commit()
-    return {"message": "Account deleted successfully"}
-    # TODO: Find user by ID → raise 404 if not found
-    # TODO: Check current_user.id == user_id → raise 403 if not
-    # TODO: db.delete(user)
-    # TODO: db.commit()
+#     db.delete(user)
+#     db.commit()
+#     return {"message": "Account deleted successfully"}
+#     # TODO: Find user by ID → raise 404 if not found
+#     # TODO: Check current_user.id == user_id → raise 403 if not
+#     # TODO: db.delete(user)
+#     # TODO: db.commit()

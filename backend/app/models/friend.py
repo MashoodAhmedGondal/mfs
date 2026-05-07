@@ -13,38 +13,23 @@ class FriendshipStatus(str, Enum):
     PENDING = "pending"
     ACCEPTED = "accepted"
     DENIED = "denied"
-    BLOCKED = "blocked"
 
 
 class Friendship(Base):
     __tablename__ = "friendships"
 
     id = Column(Integer, primary_key=True, index=True)
-    sender_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    receiver_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    sender_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    receiver_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     status = Column(SQLEnum(FriendshipStatus), default=FriendshipStatus.PENDING, nullable=False)
     created_at = Column(DateTime, default=get_netherlands_time, nullable=False) # When friendship request was created
     updated_at = Column(DateTime, default=get_netherlands_time, onupdate=get_netherlands_time, nullable=False) # When friendship request was last updated (status change)
 
-    # SQLEnum is used to store the status as a string in the database, while allowing us to work with it as an enum in Python for better readability and type safety.
-    # ℹ️ We use ondelete="CASCADE" to automatically delete friendships if a user is deleted, preventing orphaned records.
-    # ⚠️ Note: UniqueConstraint prevents (A→B) duplicates, but NOT (A→B) + (B→A). Use check_existing_friendship() before creating.
-    # ✅ Timestamps use Netherlands timezone (Europe/Amsterdam) via get_netherlands_time() for consistency with the rest of the app.
 
     # Relationships
     sender = relationship("User", foreign_keys=[sender_id], back_populates="sent_requests")
     receiver = relationship("User", foreign_keys=[receiver_id], back_populates="received_requests")
 
-    # Constraints
-    __table_args__ = (
-        # Prevent self-friendship
-        CheckConstraint('sender_id != receiver_id', name='prevent_self_friendship'),
-        # Prevent duplicate friendships (bidirectional)
-        UniqueConstraint('sender_id', 'receiver_id', name='unique_friendship'),
-        # Composite indexes for common queries
-        Index('idx_friendship_status_sender', 'status', 'sender_id'),
-        Index('idx_friendship_status_receiver', 'status', 'receiver_id'),
-    )
 
     def is_pending(self):
         """Check if friendship request is pending"""
@@ -58,22 +43,11 @@ class Friendship(Base):
         """Check if friendship request is denied"""
         return self.status == FriendshipStatus.DENIED
 
-    def is_blocked(self):
-        """Check if friendship is blocked"""
-        return self.status == FriendshipStatus.BLOCKED
+    # def is_blocked(self):
+    #     """Check if friendship is blocked"""
+    #     return self.status == FriendshipStatus.BLOCKED
 
-    def can_transition_to(self, new_status: FriendshipStatus) -> bool:
-        """Validate if status transition is allowed"""
-        valid_transitions = {
-            FriendshipStatus.PENDING: {FriendshipStatus.ACCEPTED, FriendshipStatus.DENIED, FriendshipStatus.BLOCKED},
-            FriendshipStatus.ACCEPTED: {FriendshipStatus.BLOCKED},
-            FriendshipStatus.DENIED: {FriendshipStatus.PENDING},  # Allow re-requesting
-            FriendshipStatus.BLOCKED: set(),  # No transitions from blocked
-        }
-        # At runtime, self.status is the enum value, not the Column descriptor
-        return new_status in valid_transitions.get(self.status, set())  # type: ignore[arg-type]
-
-    @classmethod # classsmethod is used to define a method that belongs to the class rather than an instance of the class. It can be called on the class itself, without needing to create an instance. The first parameter of a class method is conventionally named cls, which refers to the class itself.
+    @classmethod
     def check_existing_friendship(cls, db: Session, user1_id: int, user2_id: int):
         """Check if friendship exists in either direction (user1→user2 OR user2→user1)"""
         return db.query(cls).filter(

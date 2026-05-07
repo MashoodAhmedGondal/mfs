@@ -22,5 +22,5 @@ class User(Base):
     posts = relationship("Post", back_populates="author")
     sent_requests = relationship("Friendship", foreign_keys="Friendship.sender_id", back_populates="sender")
     received_requests = relationship("Friendship", foreign_keys="Friendship.receiver_id", back_populates="receiver")
-    sent_messages = relationship("Message", foreign_keys="Message.sender_id", back_populates="sender")
-    received_messages = relationship("Message", foreign_keys="Message.receiver_id", back_populates="receiver")
+    # sent_messages = relationship("Message", foreign_keys="Message.sender_id", back_populates="sender")
+    # received_messages = relationship("Message", foreign_keys="Message.receiver_id", back_populates="receiver")

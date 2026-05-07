@@ -77,10 +77,10 @@ def update_profile(update_data: UserUpdate, db: Session = Depends(get_db),curren
     # TODO: Call db_user.update_user(db, current_user.id, update_data, current_user)
 
 
-""" ✅✅  With Authorization ✅✅"""
-@router.delete("/me", status_code=200, summary="Delete my account",description="Permanently deletes the current user account")
-def delete_account(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return db_user.delete_user(db,current_user)
-    # TODO: Add current_user dependency from auth
-    # TODO: Call db_user.delete_user(db, current_user.id, current_user)
+# """ ✅✅  With Authorization ✅✅"""
+# @router.delete("/me", status_code=200, summary="Delete my account",description="Permanently deletes the current user account")
+# def delete_account(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+#     return db_user.delete_user(db,current_user)
+#     # TODO: Add current_user dependency from auth
+#     # TODO: Call db_user.delete_user(db, current_user.id, current_user)
 

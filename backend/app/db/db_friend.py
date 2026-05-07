@@ -36,42 +36,43 @@ def send_friend_request(db: Session, sender_id: int, receiver_id: int):
     db.add(new_friendship)
     db.commit()
     db.refresh(new_friendship)
+    
     return new_friendship
 
 
-def block_user(db: Session, blocker_id: int, blocked_id: int):
-    """Block a user - creates or updates friendship to BLOCKED status"""
-    # Validate self-blocking
-    if blocker_id == blocked_id:
-        raise HTTPException(status_code=400, detail="Cannot block yourself")
+# def block_user(db: Session, blocker_id: int, blocked_id: int):
+#     """Block a user - creates or updates friendship to BLOCKED status"""
+#     # Validate self-blocking
+#     if blocker_id == blocked_id:
+#         raise HTTPException(status_code=400, detail="Cannot block yourself")
     
-    # Check blocked user exists
-    blocked_user = db_user.get_user_by_id(db, blocked_id)
-    if not blocked_user:
-        raise HTTPException(status_code=404, detail="User not found")
+#     # Check blocked user exists
+#     blocked_user = db_user.get_user_by_id(db, blocked_id)
+#     if not blocked_user:
+#         raise HTTPException(status_code=404, detail="User not found")
     
-    # Check for existing friendship in either direction
-    existing_friendship = Friendship.check_existing_friendship(db, blocker_id, blocked_id)
-    if existing_friendship:
-        # Update existing friendship to BLOCKED
-        # Note: can_transition_to prevents transitioning FROM blocked, so this only works if not already blocked
-        if existing_friendship.status == FriendshipStatus.BLOCKED:  # type: ignore[comparison-overlap]
-            raise HTTPException(status_code=400, detail="User is already blocked")
-        existing_friendship.status = FriendshipStatus.BLOCKED  # type: ignore[assignment]
-        db.commit()
-        db.refresh(existing_friendship)
-        return existing_friendship
+#     # Check for existing friendship in either direction
+#     existing_friendship = Friendship.check_existing_friendship(db, blocker_id, blocked_id)
+#     if existing_friendship:
+#         # Update existing friendship to BLOCKED
+#         # Note: can_transition_to prevents transitioning FROM blocked, so this only works if not already blocked
+#         if existing_friendship.status == FriendshipStatus.BLOCKED:  # type: ignore[comparison-overlap]
+#             raise HTTPException(status_code=400, detail="User is already blocked")
+#         existing_friendship.status = FriendshipStatus.BLOCKED  # type: ignore[assignment]
+#         db.commit()
+#         db.refresh(existing_friendship)
+#         return existing_friendship
     
-    # Create new blocked relationship
-    new_block = Friendship(
-        sender_id=blocker_id,
-        receiver_id=blocked_id,
-        status=FriendshipStatus.BLOCKED
-    )
-    db.add(new_block)
-    db.commit()
-    db.refresh(new_block)
-    return new_block
+#     # Create new blocked relationship
+#     new_block = Friendship(
+#         sender_id=blocker_id,
+#         receiver_id=blocked_id,
+#         status=FriendshipStatus.BLOCKED
+#     )
+#     db.add(new_block)
+#     db.commit()
+#     db.refresh(new_block)
+#     return new_block
 
 
 # ─────────────────────────────────────────────
@@ -105,13 +106,13 @@ def get_sent_requests(db: Session, user_id: int):
     return sent_requests
 
 
-def get_blocked_users(db: Session, user_id: int):
-    """Get all users blocked by the current user"""
-    blocked = db.query(Friendship).filter(
-        Friendship.sender_id == user_id,
-        Friendship.status == FriendshipStatus.BLOCKED
-    ).all()
-    return blocked
+# def get_blocked_users(db: Session, user_id: int):
+#     """Get all users blocked by the current user"""
+#     blocked = db.query(Friendship).filter(
+#         Friendship.sender_id == user_id,
+#         Friendship.status == FriendshipStatus.BLOCKED
+#     ).all()
+#     return blocked
 
 
 def get_friend_ids(db: Session, user_id: int):
@@ -146,12 +147,12 @@ def accept_request(db: Session, request_id: int, current_user_id: int):
     if friendship.receiver_id != current_user_id:  # type: ignore[comparison-overlap]
         raise HTTPException(status_code=403, detail="You are not authorized to accept this request")
     
-    # Validate status transition using model method
-    if not friendship.can_transition_to(FriendshipStatus.ACCEPTED):
-        raise HTTPException(
-            status_code=400, 
-            detail=f"Cannot accept request with status '{friendship.status.value}'"
-        )
+    # # Validate status transition using model method
+    # if not friendship.can_transition_to(FriendshipStatus.ACCEPTED):
+    #     raise HTTPException(
+    #         status_code=400, 
+    #         detail=f"Cannot accept request with status '{friendship.status.value}'"
+    #     )
     
     # Update status
     friendship.status = FriendshipStatus.ACCEPTED  # type: ignore[assignment]
@@ -170,12 +171,12 @@ def deny_request(db: Session, request_id: int, current_user_id: int):
     if friendship.receiver_id != current_user_id:  # type: ignore[comparison-overlap]
         raise HTTPException(status_code=403, detail="You are not authorized to deny this request")
     
-    # Validate status transition using model method
-    if not friendship.can_transition_to(FriendshipStatus.DENIED):
-        raise HTTPException(
-            status_code=400,
-            detail=f"Cannot deny request with status '{friendship.status.value}'"
-        )
+    # # Validate status transition using model method
+    # if not friendship.can_transition_to(FriendshipStatus.DENIED):
+    #     raise HTTPException(
+    #         status_code=400,
+    #         detail=f"Cannot deny request with status '{friendship.status.value}'"
+    #     )
     
     # Update status
     friendship.status = FriendshipStatus.DENIED  # type: ignore[assignment]
@@ -188,25 +189,25 @@ def deny_request(db: Session, request_id: int, current_user_id: int):
 # DELETE
 # ─────────────────────────────────────────────
 
-def remove_friend(db: Session, friendship_id: int, current_user_id: int):
-    """Remove a friend (unfriend) - deletes the friendship record"""
-    # Find friendship by ID
-    friendship = db.query(Friendship).filter(Friendship.id == friendship_id).first()
-    if not friendship:
-        raise HTTPException(status_code=404, detail="Friendship not found")
+# def remove_friend(db: Session, friendship_id: int, current_user_id: int):
+#     """Remove a friend (unfriend) - deletes the friendship record"""
+#     # Find friendship by ID
+#     friendship = db.query(Friendship).filter(Friendship.id == friendship_id).first()
+#     if not friendship:
+#         raise HTTPException(status_code=404, detail="Friendship not found")
     
-    # Authorization: Check current_user is either sender or receiver
-    if friendship.sender_id != current_user_id and friendship.receiver_id != current_user_id:  # type: ignore[comparison-overlap]
-        raise HTTPException(status_code=403, detail="You are not authorized to remove this friendship")
+#     # Authorization: Check current_user is either sender or receiver
+#     if friendship.sender_id != current_user_id and friendship.receiver_id != current_user_id:  # type: ignore[comparison-overlap]
+#         raise HTTPException(status_code=403, detail="You are not authorized to remove this friendship")
     
-    # Only allow removing ACCEPTED friendships (not pending requests or blocks)
-    if friendship.status != FriendshipStatus.ACCEPTED:  # type: ignore[comparison-overlap]
-        raise HTTPException(
-            status_code=400,
-            detail=f"Can only remove accepted friendships, not '{friendship.status.value}' relationships"
-        )
+#     # Only allow removing ACCEPTED friendships (not pending requests or blocks)
+#     if friendship.status != FriendshipStatus.ACCEPTED:  # type: ignore[comparison-overlap]
+#         raise HTTPException(
+#             status_code=400,
+#             detail=f"Can only remove accepted friendships, not '{friendship.status.value}' relationships"
+#         )
     
-    # Delete the friendship
-    db.delete(friendship)
-    db.commit()
-    return {"message": "Friendship removed successfully"}
+#     # Delete the friendship
+#     db.delete(friendship)
+#     db.commit()
+#     return {"message": "Friendship removed successfully"}
