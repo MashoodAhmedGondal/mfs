@@ -16,8 +16,7 @@ class UserCreate(BaseModel):
     email: str
     password: str
     bio: Optional[str] = None
-    # TODO: Add fields - username, email, password
-
+ 
 class UserUpdate(BaseModel):
     """Used when updating a profile → PUT /users/me/profile"""
     username: Optional[str] = None
@@ -26,8 +25,7 @@ class UserUpdate(BaseModel):
     new_password: Optional[str] = None
     bio: Optional[str] = None
 
-    # TODO: Add optional fields - username, bio
-
+ 
 # class UserLogin(BaseModel): 
 #     """Used when logging in → POST /users/login"""
 #     # TODO: Add fields - email, password
@@ -39,7 +37,6 @@ class UserUpdate(BaseModel):
 
 class UserResponse(BaseModel):
     """Returned after register, get profile, update profile"""
-    # TODO: Add fields - id, username, email, bio, role
     id : int
     username : str
     email : str
@@ -57,4 +54,3 @@ class TokenResponse(BaseModel):
     session_started: str
     session_expires: str
     expires_in_minutes: int
-# TODO: Add fields - access_token, token_type

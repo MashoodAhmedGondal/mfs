@@ -25,14 +25,6 @@ def create_user(db: Session, request: UserCreate):
     db.commit()
     db.refresh(new_user)
     return new_user
-    # TODO: Check if email already exists → raise 400 if it does
-    # TODO: Check if username already exists → raise 400 if it does
-    # TODO: Hash the password using passlib
-    # TODO: Create new User object
-    # TODO: db.add(new_user)
-    # TODO: db.commit()
-    # TODO: db.refresh(new_user)
-    # TODO: return new_user
 
 
 # ─────────────────────────────────────────────
@@ -42,22 +34,15 @@ def create_user(db: Session, request: UserCreate):
 def get_user_by_id(db: Session, user_id: int):
     database_user_by_id = db.query(User).filter(User.id == user_id).first()
     return database_user_by_id
-    # TODO: db.query(User).filter(User.id == user_id).first()
-    # TODO: raise 404 if not found
-    # TODO: return user
 
 
 def get_user_by_email(db: Session, email: str):
     database_user_by_email = db.query(User).filter(User.email == email).first()
     return database_user_by_email
-    # TODO: db.query(User).filter(User.email == email).first()
-    # TODO: return user or None
 
 def get_user_by_username(db: Session, username: str):
     database_user_by_username = db.query(User).filter(User.username == username).first()
     return database_user_by_username
-    # TODO: db.query(User).filter(User.email == email).first()
-    # TODO: return user or None
 
 
 def get_all_users(db: Session):
@@ -90,14 +75,6 @@ def update_user(db: Session, request: UserUpdate, current_user: User):
     db.commit()
     db.refresh(user)
     return user
-    # TODO: Find user by ID → raise 404 if not found
-    # TODO: Check current_user.id == user_id → raise 403 if not
-    # TODO: Update username if provided
-    # TODO: Update bio if provided
-    # TODO: db.commit()
-    # TODO: db.refresh(user)
-    # TODO: return updated user
-
 
 # ─────────────────────────────────────────────
 # DELETE
@@ -111,7 +88,3 @@ def update_user(db: Session, request: UserUpdate, current_user: User):
 #     db.delete(user)
 #     db.commit()
 #     return {"message": "Account deleted successfully"}
-#     # TODO: Find user by ID → raise 404 if not found
-#     # TODO: Check current_user.id == user_id → raise 403 if not
-#     # TODO: db.delete(user)
-#     # TODO: db.commit()

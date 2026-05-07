@@ -27,7 +27,7 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
     existing_user = db_user.get_user_by_username(db, user_data.username)
     if existing_user:
         raise HTTPException(status_code=400, detail="Username already registered")
-    # TODO: Call db_user.create_user(db, user_data)
+    
     return db_user.create_user(db, user_data)
 
 #✅
@@ -47,16 +47,12 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
         "session_expires": token_data["expire_time"].strftime("%I:%M:%S %p"),
         "expires_in_minutes": ACCESS_TOKEN_EXPIRE_MINUTES
     }
-    # TODO: Call db_user.get_user_by_email to find user
-    # TODO: Verify password
-    # TODO: Create and return JWT token
+
 
 """ ✅✅  With Authorization ✅✅"""""
 @router.get("/me/profile", response_model=UserResponse,summary="Current user account", description="Current user view his account account with Auth")
 def get_my_profile(current_user: User = Depends(get_current_user)):
     return current_user
-    # TODO: Add current_user dependency from auth
-    # TODO: return current_user
 
 
 #✅
@@ -66,21 +62,16 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     return user
-    # TODO: Call db_user.get_user_by_id(db, user_id)
 
 
 """ ✅✅  With Authorization ✅✅"""
 @router.put("/me/profile", response_model=UserResponse,summary="Update my account", description="Permanently Update the current user account")
 def update_profile(update_data: UserUpdate, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
     return db_user.update_user(db,update_data,current_user)
-    # TODO: Add current_user dependency from auth
-    # TODO: Call db_user.update_user(db, current_user.id, update_data, current_user)
 
 
 # """ ✅✅  With Authorization ✅✅"""
 # @router.delete("/me", status_code=200, summary="Delete my account",description="Permanently deletes the current user account")
 # def delete_account(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
 #     return db_user.delete_user(db,current_user)
-#     # TODO: Add current_user dependency from auth
-#     # TODO: Call db_user.delete_user(db, current_user.id, current_user)
 

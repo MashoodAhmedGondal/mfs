@@ -101,7 +101,7 @@ def get_sent_requests(db: Session, user_id: int):
     """Get all pending friend requests sent by the current user"""
     sent_requests = db.query(Friendship).filter(
         Friendship.sender_id == user_id,
-        Friendship.status == FriendshipStatus.PENDING
+        (Friendship.status == FriendshipStatus.PENDING) | (Friendship.status == FriendshipStatus.DENIED)
     ).all()
     return sent_requests
 
