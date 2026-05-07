@@ -14,6 +14,14 @@ from .hash import Hash
 # ─────────────────────────────────────────────
 
 def create_user(db: Session, request: UserCreate):
+    existing_email = db.query(User).filter(User.email == request.email).first()
+    if existing_email:
+        raise HTTPException(status_code=400, detail="Email already registered!")
+
+    existing_username = db.query(User).filter(User.username == request.username).first()
+    if existing_username:
+        raise HTTPException(status_code=400, detail="Username already taken!")
+
     new_user = User(
         username=request.username,
         email=request.email,
@@ -33,6 +41,9 @@ def create_user(db: Session, request: UserCreate):
 
 def get_user_by_id(db: Session, user_id: int):
     database_user_by_id = db.query(User).filter(User.id == user_id).first()
+
+    if not database_user_by_id:
+        raise HTTPException(status_code=404, detail="User not found")
     return database_user_by_id
 
 
@@ -46,10 +57,8 @@ def get_user_by_username(db: Session, username: str):
 
 
 def get_all_users(db: Session):
-    # TODO: db.query(User).all()
-    # TODO: return list of users
-    pass
-
+    users = db.query(User).all()
+    return users
 
 # ─────────────────────────────────────────────
 # UPDATE
