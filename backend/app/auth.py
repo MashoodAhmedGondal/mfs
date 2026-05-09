@@ -1,7 +1,8 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
-from jose import jwt, JWTError, ExpiredSignatureError
-from fastapi import Depends, HTTPException
+import jwt
+from jwt.exceptions import InvalidTokenError
+from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from backend.app.config import settings
@@ -9,9 +10,16 @@ from backend.app.database import get_db
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
-NETHERLANDS_TZ = ZoneInfo("Europe/Amsterdam") # ❓Learn: ZoneInfo is a built-in Python module for timezone handling, available in Python 3.9+. It provides access to the IANA time zone database, allowing us to work with timezones like "Europe/Amsterdam" without external dependencies. This ensures our timestamps are consistent with the local time in the Netherlands, which is important for our app's users and logs.
+NETHERLANDS_TZ = ZoneInfo("Europe/Amsterdam")  # For database timestamps
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="users/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+# Standard credentials exception for 401 errors
+credentials_exception = HTTPException(
+    status_code=status.HTTP_401_UNAUTHORIZED,
+    detail="Could not validate credentials",
+    headers={"WWW-Authenticate": "Bearer"},
+)
 
 
 def get_netherlands_time():
@@ -19,21 +27,33 @@ def get_netherlands_time():
     return datetime.now(NETHERLANDS_TZ)
 
 
-def create_access_token(data: dict) -> dict:
+def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
+    """Create a JWT access token with optional custom expiration"""
     to_encode = data.copy()
-
-    login_time = datetime.now(NETHERLANDS_TZ)
-    expire = login_time + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-
+    
+    if expires_delta:
+        expire = datetime.now(timezone.utc) + expires_delta
+    else:
+        expire = datetime.now(timezone.utc) + timedelta(minutes=15)
+    
     to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
 
-    token = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=ALGORITHM)
 
-    return {
-        "token": token,
-        "login_time": login_time,
-        "expire_time": expire
-    }
+def authenticate_user(db: Session, username: str, password: str):
+    """Authenticate a user with timing-attack protection"""
+    from backend.app.db import db_user
+    from backend.app.db.hash import Hash, DUMMY_HASH
+    
+    user = db_user.get_user_by_username(db, username)
+    if not user:
+        # Timing-attack protection: verify dummy hash even when user doesn't exist
+        Hash.verify(DUMMY_HASH, password)
+        return False
+    if not Hash.verify(user.hashed_password, password):
+        return False
+    return user
 
 
 def get_current_user(
@@ -47,19 +67,15 @@ def get_current_user(
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[ALGORITHM])
         user_id: str = payload.get("sub")
         if user_id is None:
-            raise HTTPException(status_code=401, detail="Could not validate credentials")
-
-    except ExpiredSignatureError:
-        raise HTTPException(status_code=401, detail="Session expired! Please login again.")
-
-    except JWTError:
-        raise HTTPException(status_code=401, detail="Could not validate credentials")
+            raise credentials_exception
+    except InvalidTokenError:
+        raise credentials_exception
 
     user = db.execute(
         select(User).where(User.id == int(user_id))
     ).scalar_one_or_none()
 
     if user is None:
-        raise HTTPException(status_code=401, detail="User not found!")
+        raise credentials_exception
 
     return user

@@ -17,7 +17,7 @@ def send_friend_request(
     user_id: int, 
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
-):
+) -> FriendshipResponse:
     return db_friend.send_friend_request(db, current_user.id, user_id)  # type: ignore[arg-type]
 
 
@@ -35,7 +35,7 @@ def send_friend_request(
 def get_friends(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
-):
+) -> list[FriendshipResponse]:
     return db_friend.get_all_friends(db, current_user.id)  # type: ignore[arg-type]
 
 
@@ -43,7 +43,7 @@ def get_friends(
 def get_pending_requests(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
-):
+) -> list[FriendshipResponse]:
     return db_friend.get_pending_requests(db, current_user.id)  # type: ignore[arg-type]
 
 
@@ -51,7 +51,7 @@ def get_pending_requests(
 def get_sent_requests(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
-):
+) -> list[FriendshipResponse]:
     """Get all pending friend requests sent by the current user"""
     return db_friend.get_sent_requests(db, current_user.id)  # type: ignore[arg-type]
 
@@ -70,7 +70,7 @@ def accept_friend_request(
     request_id: int, 
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
-):
+) -> FriendshipResponse:
     return db_friend.accept_request(db, request_id, current_user.id)  # type: ignore[arg-type]
 
 
@@ -79,7 +79,7 @@ def deny_friend_request(
     request_id: int, 
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
-):
+) -> FriendshipResponse:
     return db_friend.deny_request(db, request_id, current_user.id)  # type: ignore[arg-type]
 
 

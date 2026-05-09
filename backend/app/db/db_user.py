@@ -26,8 +26,7 @@ def create_user(db: Session, request: UserCreate):
         username=request.username,
         email=request.email,
         bio=request.bio,
-        hashed_password= Hash.bcrypt(request.password)
-
+        hashed_password=Hash.hash(request.password)
     )
     db.add(new_user)
     db.commit()
@@ -74,7 +73,7 @@ def update_user(db: Session, request: UserUpdate, current_user: User):
 
     if request.new_password is not None and request.old_password is not None:
         if Hash.verify(user.hashed_password, request.old_password):
-            user.hashed_password = Hash.bcrypt(request.new_password)
+            user.hashed_password = Hash.hash(request.new_password)
         else:
             raise HTTPException(status_code=400, detail="Entered password is incorrect")
 

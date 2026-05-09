@@ -1,6 +1,6 @@
 # routers/users.py
 # Takes input from user → calls db function → returns response
-from typing import List
+from typing import List, Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
@@ -19,47 +19,29 @@ router = APIRouter(prefix="/users", tags=["Users"])
 
 #✅
 @router.post("/register", response_model=UserResponse, status_code=201, summary="Register Endpoint", description="Registering user with username,email and password")
-def register(user_data: UserCreate, db: Session = Depends(get_db)):
+def register(user_data: UserCreate, db: Annotated[Session, Depends(get_db)]):
     return db_user.create_user(db, user_data)
-
-#✅
-@router.post("/login", response_model=TokenResponse, summary="Login Endpoint", description="Simple login with username and password")
-def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-    user = db_user.get_user_by_username(db, form_data.username)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-    if not Hash.verify(user.hashed_password, form_data.password):
-        raise HTTPException(status_code=401, detail="Password is incorrect")
-
-    token_data = create_access_token(data={"sub": str(user.id)})
-    return {
-        "access_token": token_data["token"],
-        "token_type": "bearer",
-        "session_started": token_data["login_time"].strftime("%I:%M:%S %p"),
-        "session_expires": token_data["expire_time"].strftime("%I:%M:%S %p"),
-        "expires_in_minutes": ACCESS_TOKEN_EXPIRE_MINUTES
-    }
 
 """ ✅✅  With Authorization ✅✅"""
 @router.get("/all", response_model=List[UserResponse],summary="View all account in Database", description="Get all user from database")
-def get_all_users(db: Session = Depends(get_db)):
+def get_all_users(db: Annotated[Session, Depends(get_db)]):
     return db_user.get_all_users(db)
 
-""" ✅✅  With Authorization ✅✅"""""
+""" ✅✅  With Authorization ✅✅"""
 @router.get("/me/profile", response_model=UserResponse,summary="Current user account", description="Current user view his account account with Auth")
-def get_my_profile(current_user: User = Depends(get_current_user)):
+def get_my_profile(current_user: Annotated[User, Depends(get_current_user)]):
     return current_user
 
 
 #✅
 @router.get("/{user_id}", response_model=UserResponse,summary="View any user account", description="Using id from parameter to view account details")
-def get_user(user_id: int, db: Session = Depends(get_db)):
+def get_user(user_id: int, db: Annotated[Session, Depends(get_db)]):
     return db_user.get_user_by_id(db,user_id)
 
 
 """ ✅✅  With Authorization ✅✅"""
 @router.put("/me/profile", response_model=UserResponse,summary="Update my account", description="Permanently Update the current user account")
-def update_profile(update_data: UserUpdate, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+def update_profile(update_data: UserUpdate, db: Annotated[Session, Depends(get_db)], current_user: Annotated[User, Depends(get_current_user)]):
     return db_user.update_user(db,update_data,current_user)
 
 
