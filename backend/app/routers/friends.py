@@ -83,11 +83,11 @@ def deny_friend_request(
     return db_friend.deny_request(db, request_id, current_user.id)  # type: ignore[arg-type]
 
 
-# @router.delete("/{friendship_id}", status_code=204)
-# def remove_friend(
-#     friendship_id: int, 
-#     db: Session = Depends(get_db),
-#     current_user: User = Depends(get_current_user)
-# ):
-#     """Remove a friend (unfriend) - deletes the friendship record"""
-#     db_friend.remove_friend(db, friendship_id, current_user.id)  # type: ignore[arg-type]
+@router.delete("/{friend_id}", status_code=204)
+def remove_friend(
+    friend_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Remove a friend (unfriend) - deletes the friendship record"""
+    db_friend.remove_friend(db, friend_id, current_user.id)  # type: ignore[arg-type]
