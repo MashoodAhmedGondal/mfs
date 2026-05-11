@@ -5,7 +5,7 @@
 from sqlalchemy.orm import Session
 from backend.app.models.friend import Friendship, FriendshipStatus
 from backend.app.db import db_user
-from fastapi import HTTPException
+from fastapi import HTTPException, status
 
 
 # ─────────────────────────────────────────────
@@ -189,25 +189,50 @@ def deny_request(db: Session, request_id: int, current_user_id: int):
 # DELETE
 # ─────────────────────────────────────────────
 
-# def remove_friend(db: Session, friendship_id: int, current_user_id: int):
-#     """Remove a friend (unfriend) - deletes the friendship record"""
-#     # Find friendship by ID
-#     friendship = db.query(Friendship).filter(Friendship.id == friendship_id).first()
-#     if not friendship:
-#         raise HTTPException(status_code=404, detail="Friendship not found")
-    
-#     # Authorization: Check current_user is either sender or receiver
-#     if friendship.sender_id != current_user_id and friendship.receiver_id != current_user_id:  # type: ignore[comparison-overlap]
-#         raise HTTPException(status_code=403, detail="You are not authorized to remove this friendship")
-    
-#     # Only allow removing ACCEPTED friendships (not pending requests or blocks)
-#     if friendship.status != FriendshipStatus.ACCEPTED:  # type: ignore[comparison-overlap]
-#         raise HTTPException(
-#             status_code=400,
-#             detail=f"Can only remove accepted friendships, not '{friendship.status.value}' relationships"
-#         )
-    
-#     # Delete the friendship
-#     db.delete(friendship)
-#     db.commit()
-#     return {"message": "Friendship removed successfully"}
+def remove_friend(db: Session, friend_id: int, current_user_id: int):
+    """Remove a friend (unfriend) - deletes the friendship record"""
+    friendship = db.query(Friendship).filter(
+        (
+                (Friendship.sender_id == current_user_id) &
+                (Friendship.receiver_id == friend_id)
+        ) |
+        (
+                (Friendship.sender_id == friend_id) &
+                (Friendship.receiver_id == current_user_id)
+        )
+    ).first()
+
+    if not friendship:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Friendship not found")
+
+    # Only allow removing ACCEPTED friendships (not pending requests or blocks)
+    if not friendship.is_accepted():
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Can only remove accepted friendships, not '{friendship.status.value}' relationships")
+
+    # Delete the friendship
+    db.delete(friendship)
+    db.commit()
+    return
+
+
+
+    # # Find friendship by ID
+    # friendship = db.query(Friendship).filter(Friendship.id == friendship_id).first()
+    # if not friendship:
+    #     raise HTTPException(status_code=404, detail="Friendship not found")
+    #
+    # # Authorization: Check current_user is either sender or receiver
+    # if friendship.sender_id != current_user_id and friendship.receiver_id != current_user_id:  # type: ignore[comparison-overlap]
+    #     raise HTTPException(status_code=403, detail="You are not authorized to remove this friendship")
+    #
+    # # Only allow removing ACCEPTED friendships (not pending requests or blocks)
+    # if friendship.status != FriendshipStatus.ACCEPTED:  # type: ignore[comparison-overlap]
+    #     raise HTTPException(
+    #         status_code=400,
+    #         detail=f"Can only remove accepted friendships, not '{friendship.status.value}' relationships"
+    #     )
+    #
+    # # Delete the friendship
+    # db.delete(friendship)
+    # db.commit()
+    # return {"message": "Friendship removed successfully"}

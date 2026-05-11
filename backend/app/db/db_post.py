@@ -76,15 +76,16 @@ def update_post(db: Session, post_id: int, request: PostUpdate, current_user_id:
 # DELETE
 # ─────────────────────────────────────────────
 
-# def delete_post(db: Session, post_id: int, current_user_id: int):
-#     post = db.query(Post).filter(Post.id == post_id).first()
+def delete_post(db: Session, post_id: int, current_user_id: int):
+    post = db.query(Post).filter(Post.id == post_id).first()
 
-#     if not post:
-#         raise HTTPException(status_code=404, detail="Post not found")
-#     if post.user_id != current_user_id:
-#         raise HTTPException(status_code=403, detail="You are not allowed to update this post")
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
 
-#     db.delete(post)
-#     db.commit()
-#     return {"message": "The post deleted successfully"}
+    if post.user_id != current_user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+
+    db.delete(post)
+    db.commit()
+    return
 
