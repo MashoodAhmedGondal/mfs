@@ -10,12 +10,18 @@ Quick Start:
    6. Visit http://localhost:8000/docs
 """
 from importlib import reload
+from typing import Annotated
+from datetime import timedelta
 
 import fastapi
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
+from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy.orm import Session
 from backend.app.config import settings
-from backend.app.database import engine, Base
+from backend.app.database import engine, Base, get_db
+from backend.app.schemas.user import TokenResponse
+from backend.app.auth import authenticate_user, create_access_token, credentials_exception, ACCESS_TOKEN_EXPIRE_MINUTES
 
 # Import all models so tables get created
 import backend.app.models 
@@ -47,6 +53,27 @@ app.include_router(posts.router)     # /posts endpoints
 app.include_router(friends.router)   # /friends endpoints
 # app.include_router(groups.router)    # /groups endpoints
 # app.include_router(messages.router)  # /messages endpoints
+
+
+# ==============================================================================
+# AUTHENTICATION ENDPOINT
+# ==============================================================================
+
+@app.post("/token", response_model=TokenResponse, tags=["Authentication"])
+def login_for_access_token(
+    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+    db: Annotated[Session, Depends(get_db)]
+) -> TokenResponse:
+    """OAuth2 compatible token login, get an access token for future requests"""
+    user = authenticate_user(db, form_data.username, form_data.password)
+    if not user:
+        raise credentials_exception
+    
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": str(user.id)}, expires_delta=access_token_expires
+    )
+    return TokenResponse(access_token=access_token, token_type="bearer")
 
 
 # ==============================================================================

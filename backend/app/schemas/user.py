@@ -51,6 +51,3 @@ class TokenResponse(BaseModel):
     """Returned after successful login"""
     access_token: str
     token_type: str
-    session_started: str
-    session_expires: str
-    expires_in_minutes: int
