@@ -41,7 +41,10 @@ def get_post_by_id(db: Session, post_id: int):
 
 
 def get_user_wall(db: Session, user_id: int):
-    return db.query(Post).filter(Post.user_id == user_id).order_by(Post.created_at).all()
+    user = db.query(User).filter(User.id == user_id).first()
+    return user.posts
+
+    #return db.query(Post).filter(Post.user_id == user_id).order_by(Post.created_at).all()
 
 
 def get_friends_feed(db: Session, friend_ids: list):

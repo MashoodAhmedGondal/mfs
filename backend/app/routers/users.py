@@ -3,23 +3,22 @@
 from typing import List, Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
-from datetime import datetime, timedelta
-from backend.app.auth import ACCESS_TOKEN_EXPIRE_MINUTES
 from backend.app.database import get_db
 from backend.app.schemas.user import UserCreate, UserUpdate, UserResponse, TokenResponse, UserPasswordUpdate, MessageResponse
 from backend.app.db import db_user
 from backend.app.auth import create_access_token, get_current_user
-from backend.app.db.hash import Hash
 from backend.app.models.user import User
 
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
+DB = Annotated[Session, Depends(get_db)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
+
 #✅
 @router.post("/register", response_model=UserResponse, status_code=201, summary="Register Endpoint", description="Registering user with username,email and password")
-def register(user_data: UserCreate, db: Annotated[Session, Depends(get_db)]):
+def register(user_data: UserCreate, db: DB):
     return db_user.create_user(db, user_data)
 
 """ ✅✅  With Authorization ✅✅"""
