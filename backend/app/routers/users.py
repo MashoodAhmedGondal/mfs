@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 from backend.app.auth import ACCESS_TOKEN_EXPIRE_MINUTES
 from backend.app.database import get_db
-from backend.app.schemas.user import UserCreate, UserUpdate, UserResponse, TokenResponse
+from backend.app.schemas.user import UserCreate, UserUpdate, UserResponse, TokenResponse, UserPasswordUpdate, MessageResponse
 from backend.app.db import db_user
 from backend.app.auth import create_access_token, get_current_user
 from backend.app.db.hash import Hash
@@ -32,7 +32,6 @@ def get_all_users(db: Annotated[Session, Depends(get_db)]):
 def get_my_profile(current_user: Annotated[User, Depends(get_current_user)]):
     return current_user
 
-
 #✅
 @router.get("/{user_id}", response_model=UserResponse,summary="View any user account", description="Using id from parameter to view account details")
 def get_user(user_id: int, db: Annotated[Session, Depends(get_db)]):
@@ -40,10 +39,14 @@ def get_user(user_id: int, db: Annotated[Session, Depends(get_db)]):
 
 
 """ ✅✅  With Authorization ✅✅"""
-@router.put("/me/profile", response_model=UserResponse,summary="Update my account", description="Permanently Update the current user account")
+@router.patch("/me/profile", response_model=UserResponse,summary="Update my account", description="Permanently Update the current user account")
 def update_profile(update_data: UserUpdate, db: Annotated[Session, Depends(get_db)], current_user: Annotated[User, Depends(get_current_user)]):
     return db_user.update_user(db,update_data,current_user)
 
+""" ✅✅  With Authorization ✅✅"""
+@router.patch("/change/password", response_model=MessageResponse,summary="Update my account", description="Permanently Update the current user account")
+def update_password(update_password: UserPasswordUpdate, db: Annotated[Session, Depends(get_db)], current_user: Annotated[User, Depends(get_current_user)]):
+    return db_user.update_password(db,update_password,current_user)
 
 # """ ✅✅  With Authorization ✅✅"""
 # @router.delete("/me", status_code=200, summary="Delete my account",description="Permanently deletes the current user account")

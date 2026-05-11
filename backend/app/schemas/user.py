@@ -21,11 +21,14 @@ class UserUpdate(BaseModel):
     """Used when updating a profile → PUT /users/me/profile"""
     username: Optional[str] = None
     email: Optional[str] = None
-    old_password: Optional[str] = None
-    new_password: Optional[str] = None
     bio: Optional[str] = None
 
- 
+class UserPasswordUpdate(BaseModel):
+     """Used to Update Password only"""
+     old_password: Optional[str] = None
+     new_password: Optional[str] = None
+
+
 # class UserLogin(BaseModel): 
 #     """Used when logging in → POST /users/login"""
 #     # TODO: Add fields - email, password
@@ -51,3 +54,6 @@ class TokenResponse(BaseModel):
     """Returned after successful login"""
     access_token: str
     token_type: str
+
+class MessageResponse(BaseModel):
+    message: str

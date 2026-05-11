@@ -71,12 +71,6 @@ def update_user(db: Session, request: UserUpdate, current_user: User):
     if request.email is not None:
         user.email = request.email
 
-    if request.new_password is not None and request.old_password is not None:
-        if Hash.verify(user.hashed_password, request.old_password):
-            user.hashed_password = Hash.hash(request.new_password)
-        else:
-            raise HTTPException(status_code=400, detail="Entered password is incorrect")
-
     if request.bio is not None:
         user.bio = request.bio
 
@@ -84,6 +78,18 @@ def update_user(db: Session, request: UserUpdate, current_user: User):
     db.refresh(user)
     return user
 
+def update_password(db: Session, request:UserUpdate, current_user: User):
+    user = db.query(User).filter(User.id == current_user.id).first()
+
+    if request.new_password is not None and request.old_password is not None:
+        if Hash.verify(user.hashed_password, request.old_password):
+            user.hashed_password = Hash.hash(request.new_password)
+        else:
+            raise HTTPException(status_code=400, detail="Entered password is incorrect")
+
+    db.commit()
+    db.refresh(user)
+    return {"message" : "Password Updated Successfully"}
 # ─────────────────────────────────────────────
 # DELETE
 # ─────────────────────────────────────────────
