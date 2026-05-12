@@ -17,8 +17,8 @@ def create_post(db: Session, request: PostCreate, user_id: int):
     new_post = Post(
         content=request.content,
         created_at=datetime.utcnow(),
-        user_id=user_id
-        # group_id= request.group_id
+        user_id=user_id,
+        group_id= request.group_id
     )
     db.add(new_post)
     db.commit()
@@ -41,7 +41,10 @@ def get_post_by_id(db: Session, post_id: int):
 
 
 def get_user_wall(db: Session, user_id: int):
-    return db.query(Post).filter(Post.user_id == user_id).order_by(Post.created_at).all()
+    user = db.query(User).filter(User.id == user_id).first()
+    return user.posts
+
+    #return db.query(Post).filter(Post.user_id == user_id).order_by(Post.created_at).all()
 
 
 def get_friends_feed(db: Session, friend_ids: list):
@@ -76,15 +79,16 @@ def update_post(db: Session, post_id: int, request: PostUpdate, current_user_id:
 # DELETE
 # ─────────────────────────────────────────────
 
-# def delete_post(db: Session, post_id: int, current_user_id: int):
-#     post = db.query(Post).filter(Post.id == post_id).first()
+def delete_post(db: Session, post_id: int, current_user_id: int):
+    post = db.query(Post).filter(Post.id == post_id).first()
 
-#     if not post:
-#         raise HTTPException(status_code=404, detail="Post not found")
-#     if post.user_id != current_user_id:
-#         raise HTTPException(status_code=403, detail="You are not allowed to update this post")
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
 
-#     db.delete(post)
-#     db.commit()
-#     return {"message": "The post deleted successfully"}
+    if post.user_id != current_user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+
+    db.delete(post)
+    db.commit()
+    return
 

@@ -14,8 +14,8 @@ class Post(Base):
     content = Column(String)
     created_at = Column(DateTime, default=datetime.utcnow)
     user_id = Column(Integer, ForeignKey("users.id"))
-    # group_id = Column(Integer, ForeignKey("groups.id"), nullable=True)
+    group_id = Column(Integer, ForeignKey("groups.id"), nullable=True)
 
     # Relationships
     author = relationship("User", back_populates="posts")
-    # group = relationship("Group", back_populates="posts")
+    group = relationship("Group", back_populates="posts")

@@ -46,25 +46,7 @@ def get_post(post_id: int, db: Session = Depends(get_db)):
 #     return db_post.update_post(db, post_id, update_data, current_user.id)
 
 
-# @router.delete("/del/{post_id}", status_code=204, summary="Delete my post",description="Permanently delete the post")
-# def delete_post(post_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-#     return db_post.delete_post(db, post_id, current_user.id)
+@router.delete("/del/{post_id}", status_code=204, summary="Delete my post",description="Permanently delete the post")
+def delete_post(post_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return db_post.delete_post(db, post_id, current_user.id)
 
-
-
-"""
-
-How to use a JWT Auth in other Router
-
-"""
-
-# # routers/posts.py
-# from backend.app.auth import get_current_user
-#
-# @router.post("/")
-# def create_post(
-#     post_data: PostCreate,
-#     db: Session = Depends(get_db),
-#     current_user = Depends(get_current_user)  # ← protected!
-# ):
-#     return db_post.create_post(db, post_data, current_user.id)
