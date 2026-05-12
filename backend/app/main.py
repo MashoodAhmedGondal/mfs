@@ -18,6 +18,8 @@ import uvicorn
 from fastapi import FastAPI, Depends
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
+from backend.app.exceptions import integrity_exception_handler
 from backend.app.config import settings
 from backend.app.database import engine, Base, get_db
 from backend.app.schemas.user import TokenResponse
@@ -54,6 +56,7 @@ app.include_router(friends.router)   # /friends endpoints
 app.include_router(groups.router)    # /groups endpoints
 # app.include_router(messages.router)  # /messages endpoints
 
+app.add_exception_handler(IntegrityError, integrity_exception_handler)
 
 # ==============================================================================
 # AUTHENTICATION ENDPOINT

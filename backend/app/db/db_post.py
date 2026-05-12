@@ -17,8 +17,8 @@ def create_post(db: Session, request: PostCreate, user_id: int):
     new_post = Post(
         content=request.content,
         created_at=datetime.utcnow(),
-        user_id=user_id
-        # group_id= request.group_id
+        user_id=user_id,
+        group_id= request.group_id
     )
     db.add(new_post)
     db.commit()
