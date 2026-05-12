@@ -2,10 +2,11 @@
 # All database functions for User
 # These are called by routers/users.py
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from backend.app.models.user import User
 from backend.app.schemas.user import UserCreate, UserUpdate
-from fastapi import HTTPException
+from fastapi import HTTPException,status
 from .hash import Hash
 
 
@@ -14,13 +15,13 @@ from .hash import Hash
 # ─────────────────────────────────────────────
 
 def create_user(db: Session, request: UserCreate):
-    existing_email = db.query(User).filter(User.email == request.email).first()
-    if existing_email:
-        raise HTTPException(status_code=400, detail="Email already registered!")
-
-    existing_username = db.query(User).filter(User.username == request.username).first()
-    if existing_username:
-        raise HTTPException(status_code=400, detail="Username already taken!")
+    # existing_email = db.query(User).filter(User.email == request.email).first()
+    # if existing_email:
+    #     raise HTTPException(status_code=400, detail="Email already registered!")
+    #
+    # existing_username = db.query(User).filter(User.username == request.username).first()
+    # if existing_username:
+    #     raise HTTPException(status_code=400, detail="Username already taken!")
 
     new_user = User(
         username=request.username,
@@ -29,9 +30,24 @@ def create_user(db: Session, request: UserCreate):
         hashed_password=Hash.hash(request.password)
     )
     db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
-    return new_user
+    try:
+        db.commit()
+        db.refresh(new_user)
+        return new_user
+    except IntegrityError as e:
+        db.rollback()
+        # check which field caused the error
+        error = str(e.orig).lower()
+        if "email" in error:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Email already registered"
+            )
+        elif "username" in error:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Username already taken"
+            )
 
 
 # ─────────────────────────────────────────────

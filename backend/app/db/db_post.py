@@ -2,8 +2,8 @@
 # All database functions for Post
 # These are called by routers/posts.py
 from datetime import datetime
-
-from fastapi import HTTPException
+from sqlalchemy.exc import IntegrityError
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from backend.app.models.post import Post
 from backend.app.models.user import User
@@ -17,12 +17,19 @@ def create_post(db: Session, request: PostCreate, user_id: int):
     new_post = Post(
         content=request.content,
         created_at=datetime.utcnow(),
-        user_id=user_id
-        # group_id= request.group_id
+        user_id=user_id,
+        group_id= request.group_id
     )
     db.add(new_post)
-    db.commit()
-    db.refresh(new_post)
+    try:
+        db.commit()
+        db.refresh(new_post)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Group does not exist"
+        )
     return new_post
 
 

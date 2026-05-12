@@ -4,7 +4,7 @@
 
 from sqlalchemy.orm import Session
 from backend.app.models.group import Group, GroupMember
-from backend.app.schemas.group import GroupCreate, GroupUpdate
+from backend.app.schemas.group import GroupCreate, GroupUpdate ,JoinGroupMember
 from fastapi import HTTPException,status
 from backend.app.models.user import User
 
@@ -37,7 +37,7 @@ def create_group(db: Session, request: GroupCreate, admin_id: int):
     return new_group
 
 
-def join_group(db: Session, group_id: int, current_user: User):
+def join_group(db: Session, group_id: int, current_user: User, response_model=JoinGroupMember):
     if not db.query(Group).filter(Group.id == group_id).first():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A Group with such name does not exists")
 
@@ -56,7 +56,6 @@ def join_group(db: Session, group_id: int, current_user: User):
     return new_group_member
 
 
-
 # ─────────────────────────────────────────────
 # READ
 # ─────────────────────────────────────────────
@@ -65,11 +64,14 @@ def get_all_groups(db: Session):
     return db.query(Group).all()
 
 def get_group_members(db: Session, group_id: int):
-    # TODO: Check group exists → raise 404 if not
-    # TODO: db.query(GroupMember).filter(GroupMember.group_id == group_id).all()
-    # TODO: return list of members
-    pass
+     group_members = db.query(GroupMember).filter(GroupMember.group_id == group_id).all()
+     if not group:
+         raise HTTPException(
+             status_code=status.HTTP_404_NOT_FOUND,
+             detail="Group not found"
+         )
 
+     return group_members
 
 # ─────────────────────────────────────────────
 # UPDATE
