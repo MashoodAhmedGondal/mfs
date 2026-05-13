@@ -23,7 +23,8 @@ from backend.app.exceptions import integrity_exception_handler
 from backend.app.config import settings
 from backend.app.database import engine, Base, get_db
 from backend.app.schemas.user import TokenResponse
-from backend.app.auth import authenticate_user, create_access_token, credentials_exception, ACCESS_TOKEN_EXPIRE_MINUTES
+from backend.app.auth import authenticate_user, create_access_token
+from backend.app.exceptions import credentials_exception
 
 # Import all models so tables get created
 import backend.app.models 
@@ -54,6 +55,7 @@ app.include_router(users.router)     # /users endpoints
 app.include_router(posts.router)     # /posts endpoints
 app.include_router(friends.router)   # /friends endpoints
 app.include_router(groups.router)    # /groups endpoints
+app.include_router(messages.router)
 # app.include_router(messages.router)  # /messages endpoints
 
 app.add_exception_handler(IntegrityError, integrity_exception_handler)
@@ -72,7 +74,7 @@ def login_for_access_token(
     if not user:
         raise credentials_exception
     
-    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
         data={"sub": str(user.id)}, expires_delta=access_token_expires
     )
