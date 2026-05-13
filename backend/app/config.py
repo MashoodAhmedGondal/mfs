@@ -61,7 +61,9 @@ class Settings(BaseSettings):
     🎓 NOTE: Literal means it MUST be one of these three values.
     If someone sets ENVIRONMENT=staging, Pydantic will raise an error!
     """
-    
+
+    ALGORITHM: str = "HS256"
+
     SECRET_KEY: str
     """
     Secret key for cryptographic operations.
@@ -188,6 +190,7 @@ if __name__ == "__main__":
     print(f"Database:       {settings.DATABASE_URL}")
     print(f"Log Level:      {settings.LOG_LEVEL}")
     print(f"Secret Key:     {'*' * 20} (hidden)")
+    print(f"Algorithm:      {settings.ALGORITHM}")
     print("=" * 70)
     print("✅ Configuration loaded successfully!")
     print("=" * 70)

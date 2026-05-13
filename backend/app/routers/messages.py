@@ -1,8 +1,11 @@
 import json
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from backend.app.auth import get_current_user
+import jwt
+from jwt.exceptions import InvalidTokenError, DecodeError, ExpiredSignatureError
 
+from backend.app.config import settings
+from backend.app.auth import get_current_user
 from backend.app.database import get_db, get_ws_db
 from backend.app.db.db_message import (
     get_or_create_conversation,
@@ -11,6 +14,7 @@ from backend.app.db.db_message import (
     get_messages_by_conversation,
     create_message,
 )
+from backend.app.db.db_user import get_user_by_id
 
 CurrentUser = Depends(get_current_user)
 
@@ -29,7 +33,7 @@ class ConnectionManager:
         self.active_connections: dict[int, WebSocket] = {}
 
     async def connect(self, user_id: int, websocket: WebSocket):
-        await websocket.accept()
+        # await websocket.accept()  # already accepted in def websocket_endpoint()
         self.active_connections[user_id] = websocket
 
     def disconnect(self, user_id: int):
@@ -53,8 +57,32 @@ manager = ConnectionManager()
 # WebSocket Endpoint
 # ──────────────────────────────────────────
 
-@router.websocket("/ws/{user_id}")
-async def websocket_endpoint(websocket: WebSocket, user_id: int):
+@router.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket.accept()  # First accept
+
+    token = websocket.headers.get("Authorization")
+    if not token or not token.startswith("Bearer "):
+        await websocket.close(code=1008)
+        return
+
+    token = token.replace("Bearer ", "")
+
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        user_id: int = int(payload.get("sub"))
+    except (InvalidTokenError, DecodeError, ExpiredSignatureError, TypeError, ValueError):
+        await websocket.close(code=1008)
+        return
+
+    with get_ws_db() as db:
+        user = get_user_by_id(db, user_id)
+    if not user:
+        await websocket.close(code=1008)
+        return
+#
+# @router.websocket("/ws/{user_id}")
+# async def websocket_endpoint(websocket: WebSocket, user_id: int):
     await manager.connect(user_id, websocket)
     try:
         while True:
