@@ -54,6 +54,7 @@ app.include_router(users.router)     # /users endpoints
 app.include_router(posts.router)     # /posts endpoints
 app.include_router(friends.router)   # /friends endpoints
 app.include_router(groups.router)    # /groups endpoints
+app.include_router(messages.router)
 # app.include_router(messages.router)  # /messages endpoints
 
 app.add_exception_handler(IntegrityError, integrity_exception_handler)
