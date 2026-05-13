@@ -33,7 +33,13 @@ class GroupMember(Base):
     group = relationship("Group", back_populates="members")
     member = relationship("User", back_populates="group_memberships")
 
+    @property
+    def group_name(self):
+        return self.group.name
 
+    @property
+    def username(self):
+        return self.member.username
 
 class Message(Base):
     __tablename__ = "messages"
