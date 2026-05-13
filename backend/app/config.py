@@ -62,7 +62,8 @@ class Settings(BaseSettings):
     If someone sets ENVIRONMENT=staging, Pydantic will raise an error!
     """
 
-    ALGORITHM: str = "HS256"
+    ALGORITHM: str
+    ACCESS_TOKEN_EXPIRE_MINUTES: int
 
     SECRET_KEY: str
     """

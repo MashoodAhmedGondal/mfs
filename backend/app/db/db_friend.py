@@ -15,17 +15,17 @@ from fastapi import HTTPException, status
 def send_friend_request(db: Session, sender_id: int, receiver_id: int):
     # Validate self-friendship
     if sender_id == receiver_id:
-        raise HTTPException(status_code=400, detail="Cannot send friend request to yourself")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot send friend request to yourself")
     
     # Check receiver exists
     receiver = db_user.get_user_by_id(db, receiver_id)
     if not receiver:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     
     # Check for existing friendship in either direction (bidirectional)
     existing_friendship = Friendship.check_existing_friendship(db, sender_id, receiver_id)
     if existing_friendship:
-        raise HTTPException(status_code=400, detail="Friendship already exists or pending")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Friendship already exists or pending")
     
     # Create new friendship request
     new_friendship = Friendship(
