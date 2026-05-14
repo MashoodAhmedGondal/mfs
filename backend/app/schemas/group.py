@@ -1,7 +1,7 @@
 # schemas/group.py
 # Pydantic schemas for Group, GroupMember and Message
 
-from pydantic import BaseModel,field_serializer
+from pydantic import BaseModel, ConfigDict, field_serializer
 from typing import Optional
 from datetime import datetime
 
@@ -22,6 +22,8 @@ class GroupUpdate(BaseModel):
 
 class GroupResponse(BaseModel):
     """Returned after create or get group"""
+    model_config = ConfigDict(from_attributes=True)
+
     id : int
     name : str
     description : str
@@ -33,21 +35,15 @@ class GroupResponse(BaseModel):
         return v.strftime("%B %d, %Y %I:%M %p")  # May 11, 2026 07:11 PM
 
 
-    class Config:
-        from_attributes = True
-
-
 # ─────────────────────────────────────────────
 # GROUP MEMBER SCHEMAS
 # ─────────────────────────────────────────────
 
 class GroupMemberResponse(BaseModel):
     """Returned when getting group members"""
+    model_config = ConfigDict(from_attributes=True)
 
     # TODO: Add fields - id, group_id, user_id, joined_at
-
-    class Config:
-        from_attributes = True
 
 
 # ─────────────────────────────────────────────
@@ -60,7 +56,6 @@ class MessageCreate(BaseModel):
 
 class MessageResponse(BaseModel):
     """Returned after sending or getting messages"""
-    # TODO: Add fields - id, content, sender_id, receiver_id, sent_at
+    model_config = ConfigDict(from_attributes=True)
 
-    class Config:
-        from_attributes = True
+    # TODO: Add fields - id, content, sender_id, receiver_id, sent_at
