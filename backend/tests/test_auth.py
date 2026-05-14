@@ -77,7 +77,7 @@ def test_login_success_returns_token(client: TestClient):
     
     assert response.status_code == 200
     
-    data = response.json()
+    data = response.json() # This returns a dict
     assert "access_token" in data
     assert isinstance(data["access_token"], str)
     assert len(data["access_token"]) > 0
