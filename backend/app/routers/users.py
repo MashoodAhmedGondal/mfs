@@ -22,6 +22,7 @@ def register(user_data: UserCreate, db: DB):
     return db_user.create_user(db, user_data)
 
 """ ✅✅  With Authorization ✅✅"""
+# ❓ The comment above says "With Authorization" but this endpoint doesn't require authentication. Is the comment incorrect?
 @router.get("/all", response_model=List[UserResponse],summary="View all account in Database", description="Get all user from database")
 def get_all_users(db: Annotated[Session, Depends(get_db)]):
     return db_user.get_all_users(db)

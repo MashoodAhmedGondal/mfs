@@ -27,7 +27,7 @@ from backend.app.auth import authenticate_user, create_access_token
 from backend.app.exceptions import credentials_exception
 import backend.app.models.message
 
-# Import all models so tables get created
+# ⚠️ Import all models so tables get created, it's possible because all the models are imported in the __init__.py file of the models package
 import backend.app.models 
 
 # Import all routers

@@ -3,7 +3,7 @@
 
 from sqlalchemy import Column, Integer, String, DateTime
 from sqlalchemy.orm import relationship
-from datetime import datetime
+from datetime import datetime, timezone
 from backend.app.database import Base
 
 
@@ -16,7 +16,7 @@ class DBUser(Base):
     hashed_password = Column(String)
     bio = Column(String, nullable=True)
     role = Column(String, default="user") # ⚠️`We're gonna define classes (future) for roles I guess`
-    created_at = Column(DateTime, default=datetime.utcnow) # ⚠️ Solve the utcnow problem, it's deprecated.
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))  # Store in UTC for consistency
 
     # Relationships
     posts = relationship("DBPost", back_populates="author")
