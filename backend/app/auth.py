@@ -1,5 +1,4 @@
 from datetime import datetime, timedelta, timezone
-from zoneinfo import ZoneInfo
 import jwt
 from jwt.exceptions import InvalidTokenError
 from fastapi import Depends
@@ -9,13 +8,7 @@ from backend.app.config import settings
 from backend.app.database import get_db
 from backend.app.exceptions import credentials_exception
 
-NETHERLANDS_TZ = ZoneInfo("Europe/Amsterdam")  # For database timestamps
-
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
-
-def get_netherlands_time():
-    """Get current time in Netherlands timezone for database timestamps"""
-    return datetime.now(NETHERLANDS_TZ)
 
 
 def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
@@ -55,7 +48,7 @@ def get_current_user(
     from backend.app.models.user import User
 
     try:
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        payload: dict = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
         user_id: str = payload.get("sub")
         if user_id is None:
             raise credentials_exception

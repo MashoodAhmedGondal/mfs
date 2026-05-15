@@ -28,11 +28,16 @@ Reference: https://docs.pytest.org/en/latest/reference/fixtures.html
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from backend.app.main import app
 from backend.app.database import Base, get_db
+
+# Import all models so Base.metadata knows about them
+# SQLAlchemy only creates tables for models that have been imported
+import backend.app.models  # noqa: F401 - imports all models via __init__.py
 
 
 @pytest.fixture(scope="function")
@@ -63,11 +68,20 @@ def test_db():
     Reference: https://fastapi.tiangolo.com/tutorial/testing/#using-testclient
     """
     # Create in-memory SQLite database engine
-    # The foreign key pragma is automatically applied via the event listener in database.py
+    # Use StaticPool to ensure all connections use the same in-memory database
+    # Without this, each connection would get a separate database!
     engine = create_engine(
         "sqlite:///:memory:",
-        connect_args={"check_same_thread": False}
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool
     )
+    
+    # Enable foreign key enforcement for SQLite test database
+    @event.listens_for(engine, "connect")
+    def enable_foreign_keys(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
     
     # Create all tables in the test database
     Base.metadata.create_all(bind=engine)

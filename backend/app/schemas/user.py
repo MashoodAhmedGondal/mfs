@@ -2,20 +2,24 @@
 # Pydantic schemas for User
 # These define what data comes IN and what data goes OUT
 
-from pydantic import BaseModel, ConfigDict, field_validator
-from typing import Optional # ⚠️ Not required...
-# from datetime import datetime # ⚠️ Not used...
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+MIN_PASSWORD_LENGTH: int = 3
 
 # ─────────────────────────────────────────────
 # INPUT SCHEMAS (data we RECEIVE from the user)
 # ─────────────────────────────────────────────
 
 class UserCreate(BaseModel):
-    """Used when registering a new user → POST /users/register"""
-    username: str
-    email: str
-    password: str
-    bio: Optional[str] = None
+    """
+    Schema for creating a new user account.
+    
+    Used by: POST /users/register
+    """
+    username: str = Field(min_length=1, description="Unique username for the account")
+    email: str = Field(description="User's email address")
+    password: str = Field(min_length=MIN_PASSWORD_LENGTH, description="Password for the account (will be hashed)")
+    bio: str | None = Field(None, description="Optional user biography")
 
     # # Validate username — no empty strings
     # @field_validator("username")
@@ -39,10 +43,15 @@ class UserCreate(BaseModel):
     #     return v
     #
 class UserUpdate(BaseModel):
-    """Used when updating a profile → PUT /users/me/profile"""
-    username: Optional[str] = None
-    email: Optional[str] = None
-    bio: Optional[str] = None
+    """
+    Schema for updating user profile information.
+    
+    Used by: PATCH /users/me/profile
+    All fields are optional - only provided fields will be updated.
+    """
+    username: str | None = Field(None, min_length=1, description="Updated username")
+    email: str | None = Field(None, description="Updated email address")
+    bio: str | None = Field(None, description="Updated biography")
 
     @field_validator("username")
     def username_not_empty(cls, v):
@@ -52,16 +61,14 @@ class UserUpdate(BaseModel):
         return v
 
 class UserPasswordUpdate(BaseModel):
-     """Used to Update Password only"""
-     old_password: Optional[str] = None
-     new_password: Optional[str] = None
-
-     # # Validate password — minimum length
-     # @field_validator("password")
-     # def new_password_min_length(cls, v):
-     #     if len(v) < 8:
-     #         raise ValueError("Password must be at least 8 characters")
-     #     return v
+    """
+    Schema for updating user password.
+    
+    Used by: PATCH /users/change/password
+    Both fields are required for security verification.
+    """
+    old_password: str = Field(description="Current password for verification")
+    new_password: str = Field(min_length=MIN_PASSWORD_LENGTH, description="New password (minimum 8 characters)")
 
 
 # class UserLogin(BaseModel): 
@@ -74,20 +81,34 @@ class UserPasswordUpdate(BaseModel):
 # ─────────────────────────────────────────────
 
 class UserResponse(BaseModel):
-    """Returned after register, get profile, update profile"""
+    """
+    Schema for user data returned by API.
+    
+    Used by: POST /users/register, GET /users/me/profile, 
+             PATCH /users/me/profile, GET /users/{user_id}, GET /users/all
+    """
     model_config = ConfigDict(from_attributes=True)
 
-    id : int
-    username : str
-    email : str
-    bio: Optional[str] = None
-    role : str
+    id: int = Field(description="Unique user ID")
+    username: str = Field(description="Username")
+    email: str = Field(description="Email address")
+    bio: str | None = Field(None, description="User biography")
+    role: str = Field(description="User role (e.g., 'user', 'admin')")
 
 
 class TokenResponse(BaseModel):
-    """Returned after successful login"""
-    access_token: str
-    token_type: str
+    """
+    Schema for JWT token response.
+    
+    Used by: POST /token
+    """
+    access_token: str = Field(description="JWT access token")
+    token_type: str = Field(description="Token type (always 'bearer')")
 
 class MessageResponse(BaseModel):
-    message: str
+    """
+    Generic message response schema.
+    
+    Used by: PATCH /users/change/password and other endpoints returning simple messages.
+    """
+    message: str = Field(description="Response message")

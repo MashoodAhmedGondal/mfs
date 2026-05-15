@@ -4,7 +4,7 @@
 from sqlalchemy import Column, Integer, DateTime, ForeignKey, CheckConstraint, UniqueConstraint, Index, Enum as SQLEnum
 from sqlalchemy.orm import relationship, Session
 from backend.app.database import Base
-from backend.app.auth import get_netherlands_time
+from datetime import datetime, timezone
 from enum import Enum
 
 
@@ -22,8 +22,8 @@ class Friendship(Base):
     sender_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     receiver_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     status = Column(SQLEnum(FriendshipStatus), default=FriendshipStatus.PENDING, nullable=False)
-    created_at = Column(DateTime, default=get_netherlands_time, nullable=False) # When friendship request was created
-    updated_at = Column(DateTime, default=get_netherlands_time, onupdate=get_netherlands_time, nullable=False) # When friendship request was last updated (status change)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)  # When friendship request was created
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)  # When friendship request was last updated (status change)
 
 
     # Relationships
