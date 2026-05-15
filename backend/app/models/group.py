@@ -27,7 +27,7 @@ class GroupMember(Base):
     group_id = Column(Integer, ForeignKey("groups.id"))
     user_id = Column(Integer, ForeignKey("users.id"))
     joined_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
-
+    
 
     # Relationships
     group = relationship("Group", back_populates="members")
