@@ -9,23 +9,23 @@ from backend.app.auth import get_current_user
 from backend.app.database import get_db
 from backend.app.schemas.post import PostCreate, PostUpdate, PostResponse
 from backend.app.db import db_post, db_friend
-from backend.app.models.user import User
+from backend.app.models.user import DBUser
 from typing import List
 
 router = APIRouter(prefix="/posts", tags=["Posts"])
 
 
 @router.post("/", response_model=PostResponse, status_code=201, summary="Create a new post")
-def create_post(post_data: PostCreate, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+def create_post(post_data: PostCreate, db: Session = Depends(get_db), current_user: DBUser = Depends(get_current_user)):
     return db_post.create_post(db, post_data,current_user.id)
 
 
 @router.get("/my_wall", response_model=List[PostResponse], summary="Get all posts of current user, without group posts")
-def get_my_wall(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_my_wall(db: Session = Depends(get_db), current_user: DBUser = Depends(get_current_user)):
     return db_post.get_user_wall(db, current_user.id)
 
 @router.get("/feed", response_model=List[PostResponse], description="That will implement after friend relations done")
-def get_friends_feed(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_friends_feed(db: Session = Depends(get_db), current_user: DBUser = Depends(get_current_user)):
     friends_ids = db_friend.get_friend_ids(db, current_user.id)
     return db_post.get_friends_feed(db, friends_ids)
 
@@ -47,6 +47,6 @@ def get_post(post_id: int, db: Session = Depends(get_db)):
 
 
 @router.delete("/del/{post_id}", status_code=204, summary="Delete my post",description="Permanently delete the post")
-def delete_post(post_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def delete_post(post_id: int, db: Session = Depends(get_db), current_user: DBUser = Depends(get_current_user)):
     return db_post.delete_post(db, post_id, current_user.id)
 

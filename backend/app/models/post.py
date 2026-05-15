@@ -7,7 +7,7 @@ from datetime import datetime
 from backend.app.database import Base
 
 
-class Post(Base):
+class DBPost(Base):
     __tablename__ = "posts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -17,5 +17,5 @@ class Post(Base):
     group_id = Column(Integer, ForeignKey("groups.id"), nullable=True)
 
     # Relationships
-    author = relationship("User", back_populates="posts")
-    group = relationship("Group", back_populates="posts")
+    author = relationship("DBUser", back_populates="posts")
+    group = relationship("DBGroup", back_populates="posts")

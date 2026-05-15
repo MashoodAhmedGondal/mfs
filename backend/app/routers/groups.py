@@ -8,13 +8,13 @@ from backend.app.schemas.group import GroupCreate, GroupUpdate,JoinGroupMember
 from backend.app.db import db_group
 from backend.app.auth import create_access_token, get_current_user
 from typing import List, Annotated
-from backend.app.models.user import User
+from backend.app.models.user import DBUser
 from backend.app.schemas.group import GroupResponse
 
 router = APIRouter(prefix="/groups", tags=["Groups"])
 
 DB = Annotated[Session, Depends(get_db)]
-CurrentUser = Annotated[User, Depends(get_current_user)]
+CurrentUser = Annotated[DBUser, Depends(get_current_user)]
 
 @router.post("/create", status_code=201,response_model=GroupResponse)
 def create_group(group_data: GroupCreate, db : DB, current_user : CurrentUser):

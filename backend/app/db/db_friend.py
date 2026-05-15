@@ -3,7 +3,7 @@
 # These are called by routers/friends.py
 
 from sqlalchemy.orm import Session
-from backend.app.models.friend import Friendship, FriendshipStatus
+from backend.app.models.friend import DBFriendship, FriendshipStatus
 from backend.app.db import db_user
 from fastapi import HTTPException, status
 
@@ -15,20 +15,20 @@ from fastapi import HTTPException, status
 def send_friend_request(db: Session, sender_id: int, receiver_id: int):
     # Validate self-friendship
     if sender_id == receiver_id:
-        raise HTTPException(status_code=400, detail="Cannot send friend request to yourself")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot send friend request to yourself")
     
     # Check receiver exists
     receiver = db_user.get_user_by_id(db, receiver_id)
     if not receiver:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     
     # Check for existing friendship in either direction (bidirectional)
-    existing_friendship = Friendship.check_existing_friendship(db, sender_id, receiver_id)
+    existing_friendship = DBFriendship.check_existing_friendship(db, sender_id, receiver_id)
     if existing_friendship:
-        raise HTTPException(status_code=400, detail="Friendship already exists or pending")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Friendship already exists or pending")
     
     # Create new friendship request
-    new_friendship = Friendship(
+    new_friendship = DBFriendship(
         sender_id=sender_id,
         receiver_id=receiver_id,
         status=FriendshipStatus.PENDING
@@ -81,27 +81,27 @@ def send_friend_request(db: Session, sender_id: int, receiver_id: int):
 
 def get_all_friends(db: Session, user_id: int):
     # Get all accepted friendships where user is either sender or receiver (bidirectional)
-    friends = db.query(Friendship).filter(
-        ((Friendship.sender_id == user_id) | (Friendship.receiver_id == user_id)),
-        Friendship.status == FriendshipStatus.ACCEPTED
+    friends = db.query(DBFriendship).filter(
+        ((DBFriendship.sender_id == user_id) | (DBFriendship.receiver_id == user_id)),
+        DBFriendship.status == FriendshipStatus.ACCEPTED
     ).all()
     return friends
 
 
 def get_pending_requests(db: Session, user_id: int):
     # Get all pending requests where current user is the receiver
-    pending_requests = db.query(Friendship).filter(
-        Friendship.receiver_id == user_id,
-        Friendship.status == FriendshipStatus.PENDING
+    pending_requests = db.query(DBFriendship).filter(
+        DBFriendship.receiver_id == user_id,
+        DBFriendship.status == FriendshipStatus.PENDING
     ).all()
     return pending_requests
 
 
 def get_sent_requests(db: Session, user_id: int):
     """Get all pending friend requests sent by the current user"""
-    sent_requests = db.query(Friendship).filter(
-        Friendship.sender_id == user_id,
-        (Friendship.status == FriendshipStatus.PENDING) | (Friendship.status == FriendshipStatus.DENIED)
+    sent_requests = db.query(DBFriendship).filter(
+        DBFriendship.sender_id == user_id,
+        (DBFriendship.status == FriendshipStatus.PENDING) | (DBFriendship.status == FriendshipStatus.DENIED)
     ).all()
     return sent_requests
 
@@ -117,9 +117,9 @@ def get_sent_requests(db: Session, user_id: int):
 
 def get_friend_ids(db: Session, user_id: int):
     # Get all accepted friendships
-    friendships = db.query(Friendship).filter(
-        ((Friendship.sender_id == user_id) | (Friendship.receiver_id == user_id)),
-        Friendship.status == FriendshipStatus.ACCEPTED
+    friendships = db.query(DBFriendship).filter(
+        ((DBFriendship.sender_id == user_id) | (DBFriendship.receiver_id == user_id)),
+        DBFriendship.status == FriendshipStatus.ACCEPTED
     ).all()
     
     # Extract friend IDs from both directions
@@ -139,7 +139,7 @@ def get_friend_ids(db: Session, user_id: int):
 
 def accept_request(db: Session, request_id: int, current_user_id: int):
     # Find friendship by ID
-    friendship = db.query(Friendship).filter(Friendship.id == request_id).first()
+    friendship = db.query(DBFriendship).filter(DBFriendship.id == request_id).first()
     if not friendship:
         raise HTTPException(status_code=404, detail="Friend request not found")
     
@@ -163,7 +163,7 @@ def accept_request(db: Session, request_id: int, current_user_id: int):
 
 def deny_request(db: Session, request_id: int, current_user_id: int):
     # Find friendship by ID
-    friendship = db.query(Friendship).filter(Friendship.id == request_id).first()
+    friendship = db.query(DBFriendship).filter(DBFriendship.id == request_id).first()
     if not friendship:
         raise HTTPException(status_code=404, detail="Friend request not found")
     
@@ -191,14 +191,14 @@ def deny_request(db: Session, request_id: int, current_user_id: int):
 
 def remove_friend(db: Session, friend_id: int, current_user_id: int):
     """Remove a friend (unfriend) - deletes the friendship record"""
-    friendship = db.query(Friendship).filter(
+    friendship = db.query(DBFriendship).filter(
         (
-                (Friendship.sender_id == current_user_id) &
-                (Friendship.receiver_id == friend_id)
+                (DBFriendship.sender_id == current_user_id) &
+                (DBFriendship.receiver_id == friend_id)
         ) |
         (
-                (Friendship.sender_id == friend_id) &
-                (Friendship.receiver_id == current_user_id)
+                (DBFriendship.sender_id == friend_id) &
+                (DBFriendship.receiver_id == current_user_id)
         )
     ).first()
 

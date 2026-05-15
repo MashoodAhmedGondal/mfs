@@ -4,7 +4,7 @@
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from backend.app.models.user import User
+from backend.app.models.user import DBUser
 from backend.app.schemas.user import UserCreate, UserUpdate
 from fastapi import HTTPException,status
 from .hash import Hash
@@ -23,7 +23,7 @@ def create_user(db: Session, request: UserCreate):
     # if existing_username:
     #     raise HTTPException(status_code=400, detail="Username already taken!")
 
-    new_user = User(
+    new_user = DBUser(
         username=request.username,
         email=request.email,
         bio=request.bio,
@@ -55,7 +55,7 @@ def create_user(db: Session, request: UserCreate):
 # ─────────────────────────────────────────────
 
 def get_user_by_id(db: Session, user_id: int):
-    database_user_by_id = db.query(User).filter(User.id == user_id).first()
+    database_user_by_id = db.query(DBUser).filter(DBUser.id == user_id).first()
 
     if not database_user_by_id:
         raise HTTPException(status_code=404, detail="User not found")
@@ -63,24 +63,24 @@ def get_user_by_id(db: Session, user_id: int):
 
 
 def get_user_by_email(db: Session, email: str):
-    database_user_by_email = db.query(User).filter(User.email == email).first()
+    database_user_by_email = db.query(DBUser).filter(DBUser.email == email).first()
     return database_user_by_email
 
 def get_user_by_username(db: Session, username: str):
-    database_user_by_username = db.query(User).filter(User.username == username).first()
+    database_user_by_username = db.query(DBUser).filter(DBUser.username == username).first()
     return database_user_by_username
 
 
 def get_all_users(db: Session):
-    users = db.query(User).all()
+    users = db.query(DBUser).all()
     return users
 
 # ─────────────────────────────────────────────
 # UPDATE
 # ─────────────────────────────────────────────
 
-def update_user(db: Session, request: UserUpdate, current_user: User):
-    user = db.query(User).filter(User.id == current_user.id).first()
+def update_user(db: Session, request: UserUpdate, current_user: DBUser):
+    user = db.query(DBUser).filter(DBUser.id == current_user.id).first()
     if request.username is not None:
         user.username = request.username
 
@@ -94,8 +94,8 @@ def update_user(db: Session, request: UserUpdate, current_user: User):
     db.refresh(user)
     return user
 
-def update_password(db: Session, request:UserUpdate, current_user: User):
-    user = db.query(User).filter(User.id == current_user.id).first()
+def update_password(db: Session, request:UserUpdate, current_user: DBUser):
+    user = db.query(DBUser).filter(DBUser.id == current_user.id).first()
 
     if request.new_password is not None and request.old_password is not None:
         if Hash.verify(user.hashed_password, request.old_password):

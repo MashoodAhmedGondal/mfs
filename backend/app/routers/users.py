@@ -8,13 +8,13 @@ from backend.app.database import get_db
 from backend.app.schemas.user import UserCreate, UserUpdate, UserResponse, TokenResponse, UserPasswordUpdate, MessageResponse
 from backend.app.db import db_user
 from backend.app.auth import create_access_token, get_current_user
-from backend.app.models.user import User
+from backend.app.models.user import DBUser
 
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
 DB = Annotated[Session, Depends(get_db)]
-CurrentUser = Annotated[User, Depends(get_current_user)]
+CurrentUser = Annotated[DBUser, Depends(get_current_user)]
 
 #✅
 @router.post("/register", response_model=UserResponse, status_code=201, summary="Register Endpoint", description="Registering user with username,email and password")
@@ -28,7 +28,7 @@ def get_all_users(db: Annotated[Session, Depends(get_db)]):
 
 """ ✅✅  With Authorization ✅✅"""
 @router.get("/me/profile", response_model=UserResponse,summary="Current user account", description="Current user view his account account with Auth")
-def get_my_profile(current_user: Annotated[User, Depends(get_current_user)]):
+def get_my_profile(current_user: Annotated[DBUser, Depends(get_current_user)]):
     return current_user
 
 #✅
@@ -39,12 +39,12 @@ def get_user(user_id: int, db: Annotated[Session, Depends(get_db)]):
 
 """ ✅✅  With Authorization ✅✅"""
 @router.patch("/me/profile", response_model=UserResponse,summary="Update my account", description="Permanently Update the current user account")
-def update_profile(update_data: UserUpdate, db: Annotated[Session, Depends(get_db)], current_user: Annotated[User, Depends(get_current_user)]):
+def update_profile(update_data: UserUpdate, db: Annotated[Session, Depends(get_db)], current_user: Annotated[DBUser, Depends(get_current_user)]):
     return db_user.update_user(db,update_data,current_user)
 
 """ ✅✅  With Authorization ✅✅"""
 @router.patch("/change/password", response_model=MessageResponse,summary="Update my account", description="Permanently Update the current user account")
-def update_password(update_password: UserPasswordUpdate, db: Annotated[Session, Depends(get_db)], current_user: Annotated[User, Depends(get_current_user)]):
+def update_password(update_password: UserPasswordUpdate, db: Annotated[Session, Depends(get_db)], current_user: Annotated[DBUser, Depends(get_current_user)]):
     return db_user.update_password(db,update_password,current_user)
 
 # """ ✅✅  With Authorization ✅✅"""

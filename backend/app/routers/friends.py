@@ -7,7 +7,7 @@ from backend.app.database import get_db
 from backend.app.schemas.friend import FriendshipResponse
 from backend.app.db import db_friend
 from backend.app.auth import get_current_user
-from backend.app.models.user import User
+from backend.app.models.user import DBUser
 
 router = APIRouter(prefix="/friends", tags=["Friends"])
 
@@ -16,7 +16,7 @@ router = APIRouter(prefix="/friends", tags=["Friends"])
 def send_friend_request(
     user_id: int, 
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: DBUser = Depends(get_current_user)
 ) -> FriendshipResponse:
     return db_friend.send_friend_request(db, current_user.id, user_id)  # type: ignore[arg-type]
 
@@ -34,7 +34,7 @@ def send_friend_request(
 @router.get("/", response_model=list[FriendshipResponse])
 def get_friends(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: DBUser = Depends(get_current_user)
 ) -> list[FriendshipResponse]:
     return db_friend.get_all_friends(db, current_user.id)  # type: ignore[arg-type]
 
@@ -42,7 +42,7 @@ def get_friends(
 @router.get("/pending", response_model=list[FriendshipResponse])
 def get_pending_requests(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: DBUser = Depends(get_current_user)
 ) -> list[FriendshipResponse]:
     return db_friend.get_pending_requests(db, current_user.id)  # type: ignore[arg-type]
 
@@ -50,7 +50,7 @@ def get_pending_requests(
 @router.get("/sent", response_model=list[FriendshipResponse])
 def get_sent_requests(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: DBUser = Depends(get_current_user)
 ) -> list[FriendshipResponse]:
     """Get all pending friend requests sent by the current user"""
     return db_friend.get_sent_requests(db, current_user.id)  # type: ignore[arg-type]
@@ -69,7 +69,7 @@ def get_sent_requests(
 def accept_friend_request(
     request_id: int, 
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: DBUser = Depends(get_current_user)
 ) -> FriendshipResponse:
     return db_friend.accept_request(db, request_id, current_user.id)  # type: ignore[arg-type]
 
@@ -78,7 +78,7 @@ def accept_friend_request(
 def deny_friend_request(
     request_id: int, 
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: DBUser = Depends(get_current_user)
 ) -> FriendshipResponse:
     return db_friend.deny_request(db, request_id, current_user.id)  # type: ignore[arg-type]
 
@@ -87,7 +87,7 @@ def deny_friend_request(
 def remove_friend(
     friend_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: DBUser = Depends(get_current_user)
 ):
     """Remove a friend (unfriend) - deletes the friendship record"""
     db_friend.remove_friend(db, friend_id, current_user.id)  # type: ignore[arg-type]

@@ -7,7 +7,7 @@ from datetime import datetime
 from backend.app.database import Base
 
 
-class User(Base):
+class DBUser(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -19,10 +19,11 @@ class User(Base):
     created_at = Column(DateTime, default=datetime.utcnow) # ⚠️ Solve the utcnow problem, it's deprecated.
 
     # Relationships
-    posts = relationship("Post", back_populates="author")
-    sent_requests = relationship("Friendship", foreign_keys="Friendship.sender_id", back_populates="sender")
-    received_requests = relationship("Friendship", foreign_keys="Friendship.receiver_id", back_populates="receiver")
-    sent_messages = relationship("Message", foreign_keys="Message.sender_id", back_populates="sender")
-    received_messages = relationship("Message", foreign_keys="Message.receiver_id", back_populates="receiver")
-    admin_of = relationship("Group", back_populates="admin")
-    group_memberships = relationship("GroupMember", back_populates="member")
+    posts = relationship("DBPost", back_populates="author")
+    sent_requests = relationship("DBFriendship", foreign_keys="DBFriendship.sender_id", back_populates="sender")
+    received_requests = relationship("DBFriendship", foreign_keys="DBFriendship.receiver_id", back_populates="receiver")
+    conversations_as_user1 = relationship("DBConversation", foreign_keys="DBConversation.user1_id", back_populates="user1")
+    conversations_as_user2 = relationship("DBConversation", foreign_keys="DBConversation.user2_id", back_populates="user2")
+    sent_messages = relationship("DBMessage", foreign_keys="DBMessage.sender_id", back_populates="sender")
+    admin_of = relationship("DBGroup", back_populates="admin")
+    group_memberships = relationship("DBGroupMember", back_populates="member")

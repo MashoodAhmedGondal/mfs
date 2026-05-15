@@ -61,7 +61,10 @@ class Settings(BaseSettings):
     🎓 NOTE: Literal means it MUST be one of these three values.
     If someone sets ENVIRONMENT=staging, Pydantic will raise an error!
     """
-    
+
+    ALGORITHM: str
+    ACCESS_TOKEN_EXPIRE_MINUTES: int
+
     SECRET_KEY: str
     """
     Secret key for cryptographic operations.
@@ -95,12 +98,12 @@ class Settings(BaseSettings):
     # -------------------------------------------------------------------------
     # Database Settings
     # -------------------------------------------------------------------------
-    DATABASE_URL: str = "sqlite:///./dev.db"
+    DATABASE_URL: str = "sqlite:///./dev1.db"
     """
     Database connection string.
     
     Examples:
-    - SQLite: sqlite:///./dev.db
+    - SQLite: sqlite:///./dev1.db
     - PostgreSQL: postgresql://user:pass@localhost:5432/dbname
     - MySQL: mysql://user:pass@localhost:3306/dbname
     """
@@ -188,6 +191,7 @@ if __name__ == "__main__":
     print(f"Database:       {settings.DATABASE_URL}")
     print(f"Log Level:      {settings.LOG_LEVEL}")
     print(f"Secret Key:     {'*' * 20} (hidden)")
+    print(f"Algorithm:      {settings.ALGORITHM}")
     print("=" * 70)
     print("✅ Configuration loaded successfully!")
     print("=" * 70)

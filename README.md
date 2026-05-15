@@ -237,7 +237,7 @@ If you want to start with a clean database:
 
 ```bash
 # From project root - make sure the server is stopped first!
-rm data/dev.db
+rm data/dev1.db
 
 # Then restart the server
 fastapi dev

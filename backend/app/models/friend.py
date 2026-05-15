@@ -15,7 +15,7 @@ class FriendshipStatus(str, Enum):
     DENIED = "denied"
 
 
-class Friendship(Base):
+class DBFriendship(Base):
     __tablename__ = "friendships"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -27,8 +27,8 @@ class Friendship(Base):
 
 
     # Relationships
-    sender = relationship("User", foreign_keys=[sender_id], back_populates="sent_requests")
-    receiver = relationship("User", foreign_keys=[receiver_id], back_populates="received_requests")
+    sender = relationship("DBUser", foreign_keys=[sender_id], back_populates="sent_requests")
+    receiver = relationship("DBUser", foreign_keys=[receiver_id], back_populates="received_requests")
 
 
     def is_pending(self):
