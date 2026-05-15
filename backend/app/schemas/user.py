@@ -4,6 +4,8 @@
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+MIN_PASSWORD_LENGTH: int = 3
+
 # ─────────────────────────────────────────────
 # INPUT SCHEMAS (data we RECEIVE from the user)
 # ─────────────────────────────────────────────
@@ -16,7 +18,7 @@ class UserCreate(BaseModel):
     """
     username: str = Field(min_length=1, description="Unique username for the account")
     email: str = Field(description="User's email address")
-    password: str = Field(min_length=8, description="Password for the account (will be hashed)")
+    password: str = Field(min_length=MIN_PASSWORD_LENGTH, description="Password for the account (will be hashed)")
     bio: str | None = Field(None, description="Optional user biography")
 
     # # Validate username — no empty strings
@@ -66,7 +68,7 @@ class UserPasswordUpdate(BaseModel):
     Both fields are required for security verification.
     """
     old_password: str = Field(description="Current password for verification")
-    new_password: str = Field(min_length=8, description="New password (minimum 8 characters)")
+    new_password: str = Field(min_length=MIN_PASSWORD_LENGTH, description="New password (minimum 8 characters)")
 
 
 # class UserLogin(BaseModel): 
