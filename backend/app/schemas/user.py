@@ -2,7 +2,7 @@
 # Pydantic schemas for User
 # These define what data comes IN and what data goes OUT
 
-from pydantic import BaseModel,field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 from typing import Optional # ⚠️ Not required...
 # from datetime import datetime # ⚠️ Not used...
 
@@ -75,14 +75,13 @@ class UserPasswordUpdate(BaseModel):
 
 class UserResponse(BaseModel):
     """Returned after register, get profile, update profile"""
+    model_config = ConfigDict(from_attributes=True)
+
     id : int
     username : str
     email : str
     bio: Optional[str] = None
     role : str
-
-    class Config:
-        from_attributes = True
 
 
 class TokenResponse(BaseModel):
