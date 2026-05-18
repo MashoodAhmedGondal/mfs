@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.config import settings
 from backend.app.auth import create_access_token
-from backend.app.models.user import User
+from backend.app.models.user import DBUser
 
 # Import test helpers from other test files
 from backend.tests.test_users_public import create_test_user_data, create_user_via_api

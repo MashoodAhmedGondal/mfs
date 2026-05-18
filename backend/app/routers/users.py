@@ -1,7 +1,7 @@
 # routers/users.py
 # Takes input from user → calls db function → returns response
 from typing import List, Annotated
-
+from backend.app.auth import blacklist_token, oauth2_scheme
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from backend.app.database import get_db
@@ -53,3 +53,9 @@ def update_password(update_password: UserPasswordUpdate, db: Annotated[Session, 
 # def delete_account(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
 #     return db_user.delete_user(db,current_user)
 
+@router.post("/logout", status_code=200)
+def logout(token: str = Depends(oauth2_scheme), current_user: DBUser = Depends(get_current_user)):
+    blacklist_token(token)
+    return {
+        "message": f"Goodbye {current_user.username}! Logged out successfully!"
+    }

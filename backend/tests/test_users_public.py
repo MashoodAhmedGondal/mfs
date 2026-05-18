@@ -12,7 +12,7 @@ from datetime import datetime
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from backend.app.models.user import User
+from backend.app.models.user import DBUser
 
 
 # ============================================================================
@@ -186,7 +186,7 @@ def test_password_is_hashed_in_database(client: TestClient, test_db: Session):
     user_id = response.json()["id"]
     
     # Query database directly to check password hash
-    user_in_db = test_db.query(User).filter(User.id == user_id).first()
+    user_in_db = test_db.query(DBUser).filter(DBUser.id == user_id).first()
     
     assert user_in_db is not None
     assert user_in_db.hashed_password is not None
